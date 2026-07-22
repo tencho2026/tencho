@@ -826,6 +826,87 @@ function TermsBody() {
   );
 }
 
+// ══ アプリ紹介ガイド（初回ようこそ＆メニューからの見返し 両対応）══════════════
+function GuidePage({ role, mode, nav, onDone }) {
+  const [step, setStep] = useState(0);
+  const isManager = role === "manager";
+
+  // 店長版・学生版で内容を出し分け
+  const slides = isManager ? [
+    { emoji:"🏪", title:"Tenchoへようこそ", lead:"給与より先に、人を選ぶ。",
+      body:"Tenchoは、店長の人柄と職場の空気で学生とつながる、人格マッチング型のバイト募集です。条件だけで選ばれて早期離職…を防ぎ、定着までサポートします。" },
+    { emoji:"😟", title:"こんな悩み、ありませんか？", lead:"「すぐ辞める」の繰り返し",
+      body:"アルバイトの早期離職の多くは、時給ではなく「職場の空気・人間関係が合わなかった」こと。求人媒体は条件しか伝えられないので、ミスマッチが起きやすいのです。" },
+    { emoji:"📝", title:"使い方① プロフィール登録", lead:"お店の魅力を届ける",
+      body:"お店の情報と、あなたのマネジメントスタイル診断（8問）に答えるだけ。募集職種も設定できます。時給以外の「働きやすさ」や人柄が学生に伝わります。" },
+    { emoji:"💚", title:"使い方② LIKEした学生を選ぶ", lead:"あなたが選ぶ側",
+      body:"あなたに興味を持った学生からLIKEが届きます。相性スコアと人柄を見て、いいなと思えばLIKEを返すだけ。両想いでマッチが成立します。" },
+    { emoji:"💬", title:"使い方③ マッチ後にやりとり", lead:"そのまま面談・採用へ",
+      body:"マッチした学生とアプリ内でメッセージを交わせます。採用後も、スタッフのコンディションを定期チェックできるので、辞める前に気づけます。" },
+  ] : [
+    { emoji:"🙋", title:"Tenchoへようこそ", lead:"給与より先に、人を選ぶ。",
+      body:"Tenchoは、店長の人柄で選ぶ新しいバイト探し。時給や場所だけじゃなく、「どんな店長のもとで働くか」で選べるから、入ってからのミスマッチが減ります。" },
+    { emoji:"😟", title:"バイト選び、こんな失敗ない？", lead:"人間関係でしんどい…",
+      body:"せっかく始めたバイトも、店長や職場の雰囲気が合わずに辞めてしまうことが多いもの。求人票では、そこがいちばん分からない部分でした。" },
+    { emoji:"🧭", title:"使い方① タイプ診断", lead:"あなたに合う店長がわかる",
+      body:"8問の診断に答えると、あなたと相性のいい店長タイプがわかります。プロフィールと希望条件も登録して、ぴったりの職場を探しましょう。" },
+    { emoji:"💚", title:"使い方② 気になる店長にLIKE", lead:"人柄で選ぶ",
+      body:"店長のカードをスワイプして、いいなと思ったらLIKE。相性スコアや店長の人柄、口コミを見て選べます。店長がLIKEを返すとマッチ成立です。" },
+    { emoji:"💬", title:"使い方③ マッチしたら相談", lead:"応募の前に話せる",
+      body:"マッチした店長とアプリ内でメッセージ。シフトや職場の雰囲気を、応募の前に気軽に聞けます。働き始めた後は、コンディションを記録して自分の状態も見えます。" },
+  ];
+
+  const last = step === slides.length - 1;
+  const s = slides[step];
+
+  return (
+    <div style={{ minHeight:"100vh", background:T.bg, display:"flex", flexDirection:"column" }}>
+      {/* 見返しモードのときだけ上部に戻るバー */}
+      {mode==="page" && (
+        <div style={{ padding:"14px 16px", display:"flex", alignItems:"center", gap:10,
+          borderBottom:`1px solid ${T.border}`, background:"#fff" }}>
+          <button onClick={()=>nav(isManager?"dashboard":"mypage")} style={{ background:"none", border:"none", cursor:"pointer", padding:4 }}>
+            <ChevronLeft size={22} color={T.sub}/>
+          </button>
+          <span style={{ fontSize:16, fontWeight:800, color:T.text }}>使い方・このアプリについて</span>
+        </div>
+      )}
+
+      <div style={{ flex:1, display:"flex", flexDirection:"column", justifyContent:"center",
+        alignItems:"center", padding:"32px 28px", textAlign:"center" }}>
+        <div style={{ fontSize:72, marginBottom:20 }}>{s.emoji}</div>
+        <div style={{ fontSize:13, fontWeight:800, color:T.primary, marginBottom:8 }}>{s.lead}</div>
+        <div style={{ fontSize:22, fontWeight:900, color:T.text, marginBottom:16 }}>{s.title}</div>
+        <div style={{ fontSize:14, color:T.sub, lineHeight:1.8, maxWidth:340 }}>{s.body}</div>
+      </div>
+
+      {/* ドット */}
+      <div style={{ display:"flex", justifyContent:"center", gap:7, marginBottom:20 }}>
+        {slides.map((_,i)=>(
+          <div key={i} style={{ width:i===step?22:7, height:7, borderRadius:4,
+            background:i===step?T.primary:T.border, transition:"all .2s" }}/>
+        ))}
+      </div>
+
+      {/* ボタン */}
+      <div style={{ padding:"0 28px 40px", display:"flex", flexDirection:"column", gap:12 }}>
+        <button onClick={()=>{ if(last){ onDone(); } else { setStep(step+1); } }}
+          style={{ width:"100%", padding:"15px", background:T.primary, color:"#fff", border:"none",
+            borderRadius:14, fontSize:15, fontWeight:800, cursor:"pointer" }}>
+          {last ? (mode==="welcome" ? "はじめる →" : "とじる") : "次へ →"}
+        </button>
+        {mode==="welcome" && !last && (
+          <button onClick={onDone} style={{ background:"none", border:"none", cursor:"pointer",
+            fontSize:13, color:T.sub, fontWeight:600 }}>スキップ</button>
+        )}
+        {step>0 && (
+          <button onClick={()=>setStep(step-1)} style={{ background:"none", border:"none", cursor:"pointer",
+            fontSize:13, color:T.sub }}>← 戻る</button>
+        )}
+      </div>
+    </div>
+  );
+}
 // Standalone terms page (accessed from settings/profile)
 function TermsPage({ nav, back="profile" }) {
   return (
@@ -4602,7 +4683,8 @@ export default function TenchoApp() {
     setRole(selectedRole);
     if (selectedRole==="admin") { setPage("admin"); return; }
     if (isNew) {
-      setPage(selectedRole==="manager" ? "manager" : "profile");
+      // 新規登録直後は、まず「ようこそ画面（ガイド）」を表示
+      setPage("welcome");
     } else {
       setPage(selectedRole==="manager" ? "dashboard" : "search");
     }
@@ -4646,6 +4728,9 @@ export default function TenchoApp() {
         {page==="privacy"   && <PrivacyPage nav={nav} back={role==="manager"?"dashboard":"profile"}/>}
         {page==="contact"   && <ContactPage nav={nav} back={role==="manager"?"dashboard":"profile"}/>}
         {page==="notifications" && <NotificationsPage nav={nav} back={role==="manager"?"dashboard":"search"}/>}
+        {page==="welcome" && <GuidePage role={role} mode="welcome" nav={nav}
+          onDone={()=>setPage(role==="manager" ? "manager" : "profile")}/>}
+        {page==="guide" && <GuidePage role={role} mode="page" nav={nav} onDone={()=>{}}/>}
         {role && role!=="admin" && page!=="login" && page!=="home" && page!=="manager"
           && !["terms","privacy","contact","notifications"].includes(page) &&
           <BottomNav page={page} nav={nav} role={role}/>}

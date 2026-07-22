@@ -65,8 +65,18 @@ export async function sendPasswordReset(email) {
 export async function getCurrentUser() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
-  const { data: profile } = await supabase
+  let { data: profile } = await supabase
     .from("profiles").select("*").eq("id", user.id).single();
+
+  // profileが無ければ作る（確認メール後の初回ログインなど）
+  if (!profile) {
+    const role = user.user_metadata?.role || "seeker";
+    await supabase.from("profiles").upsert({ id: user.id, role, email: user.email });
+    if (role === "seeker") await supabase.from("seekers").upsert({ id: user.id });
+    if (role === "manager") await supabase.from("managers").upsert({ id: user.id });
+    const res = await supabase.from("profiles").select("*").eq("id", user.id).single();
+    profile = res.data;
+  }
   return { user, profile };
 }
 
