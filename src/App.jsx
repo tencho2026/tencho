@@ -3769,6 +3769,7 @@ function SeekerProfilePage({ nav }) {
         <div style={{ fontSize:12, fontWeight:700, color:T.sub, marginBottom:8, paddingLeft:2 }}>設定</div>
         <div style={{ background:"#fff", borderRadius:14, border:`1px solid ${T.border}`, overflow:"hidden", marginBottom:20 }}>
           {[
+            ["使い方・このアプリについて","guide"],
             ["お知らせ","notifications"],
             ["お問い合わせ","contact"],
             ["利用規約","terms"],
@@ -4136,7 +4137,7 @@ function ManagerDashboard({ nav }) {
 
         {/* Footer: legal & support links */}
         <div style={{ display:"flex", justifyContent:"center", flexWrap:"wrap", gap:16, marginTop:20 }}>
-          {[["お知らせ","notifications"],["お問い合わせ","contact"],["利用規約","terms"],["プライバシーポリシー","privacy"]].map(([l,d])=>(
+          {[["使い方","guide"],["お知らせ","notifications"],["お問い合わせ","contact"],["利用規約","terms"],["プライバシーポリシー","privacy"]].map(([l,d])=>(
             <button key={d} onClick={()=>nav(d)} style={{ background:"none", border:"none",
               cursor:"pointer", fontSize:12, color:T.sub, textDecoration:"underline" }}>{l}</button>
           ))}
