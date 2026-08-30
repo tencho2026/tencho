@@ -3441,7 +3441,6 @@ function SeekerProfilePage({ nav }) {
   const checklist = [
     { key:"name",     label:"名前",         done: !!profile.name },
     { key:"faculty",  label:"学年・学部",    done: !!(profile.year && profile.faculty) },
-    { key:"bio",      label:"自己紹介",      done: !!(profile.bio && profile.bio.length>=10) },
     { key:"type",     label:"タイプ診断",    done: !!profile.mbtiCode },
     { key:"desired",  label:"希望条件",      done: (profile.desiredGenres||[]).length>0 || (profile.desiredAreas||[]).length>0 },
     { key:"pay",      label:"希望時給",      done: !!profile.desiredPayMin },
