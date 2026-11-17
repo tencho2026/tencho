@@ -104,7 +104,8 @@ export async function saveSeekerProfile(id, p) {
     desired_genres: p.desiredGenres, desired_areas: p.desiredAreas,
     desired_pay: p.desiredPayMin ? Number(p.desiredPayMin) : null,
     desired_days: p.desiredDays, pr_tags: p.prTags, seeking: p.seeking,
-    mbti_code: p.mbtiCode, mbti_values: p.mbtiValues, updated_at: new Date().toISOString(),
+    mbti_code: p.mbtiCode, mbti_values: p.mbtiValues,
+    real_mbti: p.realMbti || null, updated_at: new Date().toISOString(),
   };
   const { error } = await supabase.from("seekers").upsert(row);
   if (error) throw error;

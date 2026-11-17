@@ -94,6 +94,36 @@ const MGR_QUIZ = [
    b:"状況に応じて柔軟に。事情があればある程度は許容する"},
 ];
 
+// Peer-assessment quiz. Answered by students who already work at the shop, about
+// their manager. Same axis order and A/B pole convention as QUIZ and MGR_QUIZ:
+// A = left pole (I/S/B/R), B = right pole (D/M/C/F). Answers feed calcType unchanged.
+const PEER_QUIZ = [
+  {axis:0, q:"新しい仕事を教わったとき、店長のやり方は？",
+   a:"手順を1つずつ、この通りにやってと具体的に教えてくれた",
+   b:"大まかな流れだけ伝えて、あとは自分のやり方に任せてくれた"},
+  {axis:0, q:"普段の仕事の進め方について、店長はどう関わってくる？",
+   a:"マニュアルやルールに沿ってやることを求めてくる",
+   b:"こちらの工夫やアイデアを取り入れてくれる"},
+  {axis:1, q:"ミスやクレームが起きたとき、店長がまず言うのは？",
+   a:"何が原因だったかを整理して、次の改善策を淡々と伝えてくる",
+   b:"まず「大丈夫？」と声をかけて、落ち着かせてくれる"},
+  {axis:1, q:"働きぶりへの評価の伝え方は？",
+   a:"足りない点をストレートに指摘してくる",
+   b:"良かった点を認めたうえで、やわらかく改善点を伝えてくれる"},
+  {axis:2, q:"シフトが終わったとき、店長は？",
+   a:"お疲れさま、と送り出してくれる。あとは自分の時間",
+   b:"少し雑談したり、今日どうだったと声をかけてくれる"},
+  {axis:2, q:"勤務時間外の関わり方は？",
+   a:"仕事は仕事。プライベートには踏み込んでこない",
+   b:"食事に誘われたり相談に乗ってくれたり、距離が近い"},
+  {axis:3, q:"急に休みたいと伝えたときの対応は？",
+   a:"基本は代わりを見つけるよう言われる。ルールは全員に同じ",
+   b:"事情を聞いて、店長の側で調整してくれることが多い"},
+  {axis:3, q:"身だしなみや遅刻へのルールは？",
+   a:"明確で厳格。全員に等しく適用されている",
+   b:"状況に応じて柔軟。事情があればある程度は許容される"},
+];
+
 function calcType(answers) {
   const bc = [0,0,0,0];
   answers.forEach((a,i) => { if(a==="B") bc[QUIZ[i].axis]++; });
@@ -111,7 +141,7 @@ function compatScore(seekerValues, managerValues) {
 // ── Sample Managers ─────────────────────────────────────────────────────────
 const SAMPLE = [
   { id:"s1", name:"田中 美咲", age:28, shop:"スターバックス 渋谷店", genre:"カフェ", area:"渋谷",
-    years:4, staffCount:12, pay:1200, retention:87, rating:4.8, reviews:23,
+    years:4, staffCount:12, pay:1200, retention:87, rating:4.8, reviews:23, env:{relations:4.5, shift:3.9, stamina:3.2, n:9},
     catchphrase:"失敗しても大丈夫！一緒に成長しよう",
     habit:"「どんまい、次いこ！」", avoid:"「報連相なしの行動」",
     teamComments:["すごく親切！","一緒に成長できた◎","雰囲気いい！"],
@@ -120,7 +150,7 @@ const SAMPLE = [
     storePhotoUrl:"https://picsum.photos/seed/101/640/400",
     bg:"#D1FAE5", ac:"#15803D", initials:"MT", ownerEmail:"misaki.tanaka@example.com", recruiting:true, recruitRoles:["ホール","レジ","ドリンク作り"] },
   { id:"s2", name:"鈴木 健太", age:34, shop:"ファミリーマート 新宿店", genre:"コンビニ", area:"新宿",
-    years:6, staffCount:8, pay:1100, retention:72, rating:4.2, reviews:41,
+    years:6, staffCount:8, pay:1100, retention:72, rating:4.2, reviews:41, env:{relations:3.4, shift:4.4, stamina:3.8, n:6},
     catchphrase:"自分のペースでどうぞ。困ったら聞いて",
     habit:"「まあ、なんとかなるよ」", avoid:"「突然のシフト変更の連絡なし」",
     teamComments:["気楽に働ける","夜間OKで助かる","自由な職場"],
@@ -129,7 +159,7 @@ const SAMPLE = [
     storePhotoUrl:"https://picsum.photos/seed/202/640/400",
     bg:"#DBEAFE", ac:"#1D4ED8", initials:"SK", ownerEmail:"kenta.suzuki@example.com", recruiting:true, recruitRoles:["レジ","品出し","夜間スタッフ"] },
   { id:"s3", name:"佐藤 陽子", age:31, shop:"タリーズ 表参道店", genre:"カフェ", area:"表参道",
-    years:5, staffCount:10, pay:1180, retention:91, rating:4.6, reviews:18,
+    years:5, staffCount:10, pay:1180, retention:91, rating:4.6, reviews:18, env:{relations:4.7, shift:3.6, stamina:3.4, n:7},
     catchphrase:"バイト終わりにみんなでごはん行こ！",
     habit:"「一緒にやろう！」", avoid:"「一人で抱え込むこと」",
     teamComments:["みんな仲いい！","ご飯行ける！","楽しすぎる◎"],
@@ -138,7 +168,7 @@ const SAMPLE = [
     storePhotoUrl:"https://picsum.photos/seed/303/640/400",
     bg:"#FEF3C7", ac:"#B45309", initials:"SY", ownerEmail:"yoko.sato@example.com", recruiting:false, recruitRoles:["ホール","バリスタ"] },
   { id:"s4", name:"山田 大輔", age:38, shop:"マクドナルド 渋谷店", genre:"ファスト", area:"渋谷",
-    years:10, staffCount:20, pay:1150, retention:58, rating:3.8, reviews:67,
+    years:10, staffCount:20, pay:1150, retention:58, rating:3.8, reviews:67, env:{relations:3.1, shift:2.9, stamina:2.2, n:14},
     catchphrase:"熱く一緒にがんばろう！",
     habit:"「もう一回！」", avoid:"「言い訳」",
     teamComments:["体力つく！","スピード感◎","慣れると楽しい"],
@@ -147,7 +177,7 @@ const SAMPLE = [
     storePhotoUrl:"https://picsum.photos/seed/404/640/400",
     bg:"#FEE2E2", ac:"#B91C1C", initials:"YD", ownerEmail:"daisuke.yamada@example.com", recruiting:true, recruitRoles:["キッチン","カウンター"] },
   { id:"s5", name:"中村 さゆり", age:26, shop:"ガスト 中野店", genre:"ファミレス", area:"中野",
-    years:3, staffCount:15, pay:1130, retention:85, rating:4.5, reviews:29,
+    years:3, staffCount:15, pay:1130, retention:85, rating:4.5, reviews:29, env:{relations:4.2, shift:4.0, stamina:3.0, n:8},
     catchphrase:"一つひとつ丁寧に教えるので安心してね",
     habit:"「一緒に確認しよう」", avoid:"「黙って失敗すること」",
     teamComments:["丁寧に教えてくれる","未経験でも安心◎","質問しやすい！"],
@@ -157,14 +187,28 @@ const SAMPLE = [
     bg:"#EDE9FE", ac:"#7C3AED", initials:"NS", ownerEmail:"sayuri.nakamura@example.com", recruiting:true, recruitRoles:["ホール","キッチン","デザート"] },
 ];
 
+// Standard MBTI, entered by the student as free self-reported info. This is
+// separate from the 4-axis バイト価値観タイプ used for matching.
+const MBTI_TYPES = [
+  "INTJ","INTP","ENTJ","ENTP",
+  "INFJ","INFP","ENFJ","ENFP",
+  "ISTJ","ISFJ","ESTJ","ESFJ",
+  "ISTP","ISFP","ESTP","ESFP",
+];
+
 const GENRES = ["カフェ","コンビニ","ファスト","ファミレス","アパレル","書店","その他"];
 const AREAS  = ["国立","国分寺","立川","渋谷","新宿","その他"];
 const EMOJIS = ["😞","😐","🙂","😊","🤩"];
 
-// Bi-weekly condition check questions (per shop)
+// Bi-weekly condition check questions (per shop). These three axes are also what
+// the shop's 職場環境 card shows to other students, averaged across everyone who
+// works there. All three are scored 1–5 in the same direction: higher is better.
+// 体力面の余裕 is asked positively ("無理なく働けているか") so the emoji scale reads
+// the same way as the other two — it is the reverse of "思ったより体力的にしんどい".
 const CONDITION_QUESTIONS = [
-  { key:"satisfaction", label:"今の職場の満足度は？", hint:"総合的な働きやすさ" },
-  { key:"relationship",  label:"店長・スタッフとの関係は？", hint:"人間関係の居心地" },
+  { key:"relations", label:"人間関係の良さは？", short:"人間関係の良さ", hint:"店長・スタッフとの居心地" },
+  { key:"shift",     label:"シフトの融通はきく？", short:"シフトの融通", hint:"希望の出しやすさ、交代のしやすさ" },
+  { key:"stamina",   label:"体力面の余裕は？", short:"体力面の余裕", hint:"高いほど無理なく働けている" },
 ];
 
 // ── Storage helpers ─────────────────────────────────────────────────────────
@@ -390,6 +434,209 @@ function reviewAggregate(reviews) {
   if (!reviews || reviews.length===0) return { avg:0, count:0 };
   const sum = reviews.reduce((a,r)=>a+(r.rating||0),0);
   return { avg: Math.round((sum/reviews.length)*10)/10, count: reviews.length };
+}
+
+// ── Peer type helpers (他己評価) ─────────────────────────────────────────────
+// Students who already work at a shop answer PEER_QUIZ about their manager.
+// One row per (manager, author); re-answering overwrites the previous one.
+// Sample shops (id starts with "s") stay in local shared storage.
+async function getPeerTypes(managerId) {
+  if (String(managerId).startsWith("s")) {
+    const all = (await stGet(`peer_types_${managerId}`, true)) || {};
+    return Object.values(all);
+  }
+  try {
+    const { data } = await supabase
+      .from("peer_types").select("*").eq("manager_id", managerId)
+      .order("created_at", { ascending: false });
+    return (data||[]).map(r=>({ code:r.code, values:r.values||[], authorId:r.author_id, at:r.created_at }));
+  } catch(e) { console.log("getPeerTypes:", e.message); return []; }
+}
+
+async function addPeerType(managerId, answers) {
+  const result = calcType(answers);
+  if (String(managerId).startsWith("s")) {
+    const myKey = (await stGet("seeker_email")) || "local";
+    const all = (await stGet(`peer_types_${managerId}`, true)) || {};
+    all[myKey] = { ...result, authorId: myKey, at: new Date().toISOString() };
+    await stSet(`peer_types_${managerId}`, all, true);
+    return result;
+  }
+  try {
+    const me = await supabase.auth.getUser();
+    const uid = me?.data?.user?.id;
+    if (!uid) return result;
+    await supabase.from("peer_types").upsert({
+      manager_id: managerId, author_id: uid,
+      answers, code: result.code, values: result.values,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "manager_id,author_id" });
+  } catch(e) { console.log("addPeerType:", e.message); }
+  return result;
+}
+
+// Has the current user already rated this manager?
+async function getMyPeerType(managerId) {
+  if (String(managerId).startsWith("s")) {
+    const myKey = (await stGet("seeker_email")) || "local";
+    const all = (await stGet(`peer_types_${managerId}`, true)) || {};
+    return all[myKey] || null;
+  }
+  try {
+    const me = await supabase.auth.getUser();
+    const uid = me?.data?.user?.id;
+    if (!uid) return null;
+    const { data } = await supabase.from("peer_types")
+      .select("code, values").eq("manager_id", managerId).eq("author_id", uid).maybeSingle();
+    return data ? { code: data.code, values: data.values||[] } : null;
+  } catch { return null; }
+}
+
+// Average the four axis values across all raters, then derive the code from the
+// averaged values so the aggregate type matches the bars shown next to it.
+function peerTypeAggregate(list) {
+  if (!list || list.length===0) return { code:"", values:[], count:0 };
+  const n = list.length;
+  const values = [0,1,2,3].map(i =>
+    Math.round(list.reduce((a,p)=>a+((p.values||[])[i] ?? 50), 0) / n));
+  const code = values.map((v,i)=> v>=50 ? AXES[i].rc : AXES[i].lc).join("");
+  return { code, values, count: n };
+}
+
+// How far the staff view sits from the manager's own answers (0–100, lower = closer).
+function typeGap(selfValues, peerValues) {
+  if (!selfValues?.length || !peerValues?.length) return null;
+  const diffs = selfValues.map((v,i)=>Math.abs(v - (peerValues[i] ?? 50)));
+  return Math.round(diffs.reduce((a,b)=>a+b,0) / diffs.length);
+}
+
+// "指示 (I)" → "指示"
+function poleName(axisIdx, right) {
+  const a = AXES[axisIdx];
+  return (right ? a.r : a.l).replace(/\s*\(.+\)\s*$/, "");
+}
+
+// ── Manager feedback summary ────────────────────────────────────────────────
+// Aggregates what students left behind (reviews, condition checks, peer type)
+// into numbers plus a short rule-based summary. Individual comments are never
+// surfaced here — only counts, averages and the derived sentences.
+function buildFeedbackSummary({ reviews=[], conditions=[], peers=[], selfValues=[] }) {
+  const rv = reviewAggregate(reviews);
+
+  // Tag frequency across all reviews
+  const tagCount = {};
+  reviews.forEach(r => (r.tags||[]).forEach(t => { tagCount[t] = (tagCount[t]||0)+1; }));
+  const topTags = Object.entries(tagCount).sort((a,b)=>b[1]-a[1]).slice(0,3);
+
+  // Condition checks: [satisfaction, relationship] on a 1–5 scale
+  const condAvg = CONDITION_QUESTIONS.map((_,i)=>{
+    const vals = conditions.map(c=>(c.scores||[])[i]).filter(v=>typeof v === "number");
+    if (!vals.length) return null;
+    return Math.round((vals.reduce((a,b)=>a+b,0)/vals.length)*10)/10;
+  });
+  // Overall = mean of the three axes, same as the card shows
+  const condOverall = condAvg.every(v=>v!==null)
+    ? Math.round((condAvg.reduce((a,b)=>a+b,0)/condAvg.length)*10)/10 : null;
+
+  // Trend: newest half vs oldest half of each answer's own 3-axis mean
+  const satSeries = conditions
+    .slice().sort((a,b)=>new Date(a.at)-new Date(b.at))
+    .map(c=>{
+      const v = (c.scores||[]).filter(x=>typeof x === "number");
+      return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null;
+    }).filter(v=>v!==null);
+  let trend = null;
+  if (satSeries.length >= 4) {
+    const half = Math.floor(satSeries.length/2);
+    const older = satSeries.slice(0, half);
+    const newer = satSeries.slice(half);
+    const d = (newer.reduce((a,b)=>a+b,0)/newer.length) - (older.reduce((a,b)=>a+b,0)/older.length);
+    trend = d >= 0.4 ? "up" : d <= -0.4 ? "down" : "flat";
+  }
+
+  const peer = peerTypeAggregate(peers);
+  const gap = peer.count>0 ? typeGap(selfValues, peer.values) : null;
+
+  // Axes where the staff view differs enough to be worth naming
+  const axisNotes = [];
+  if (peer.count>0 && selfValues?.length === 4) {
+    AXES.forEach((ax,i)=>{
+      const sv = selfValues[i] ?? 50;
+      const pv = peer.values[i] ?? 50;
+      if (Math.abs(pv - sv) < 25) return;
+      const selfRight = sv >= 50;
+      const peerRight = pv >= 50;
+      axisNotes.push({
+        axis: ax.label,
+        diff: Math.abs(pv - sv),
+        flipped: selfRight !== peerRight,
+        text: selfRight !== peerRight
+          ? `「${ax.label}」は自己申告では${poleName(i, selfRight)}寄りですが、スタッフからは${poleName(i, peerRight)}寄りに見えています。`
+          : `「${ax.label}」は方向は一致していますが、スタッフからはより${poleName(i, peerRight)}寄りに見えています。`,
+      });
+    });
+    axisNotes.sort((a,b)=>b.diff-a.diff);
+  }
+
+  // Rule-based summary sentences
+  const lines = [];
+  if (rv.count === 0 && conditions.length === 0 && peer.count === 0) {
+    lines.push("まだ学生からのフィードバックが集まっていません。マッチした学生がクチコミやコンディションチェックに答えると、ここに傾向が表示されます。");
+  } else {
+    if (rv.count > 0) {
+      const mood = rv.avg >= 4.3 ? "高い評価が集まっています"
+                 : rv.avg >= 3.5 ? "おおむね好意的に受け止められています"
+                 : rv.avg >= 2.5 ? "評価が分かれています"
+                 : "厳しい評価が目立ちます";
+      lines.push(`クチコミ${rv.count}件の平均は${rv.avg}で、${mood}。`);
+      if (topTags.length > 0) {
+        lines.push(`よく選ばれた項目は${topTags.map(([t,c])=>`${t}（${c}件）`).join("、")}です。`);
+      }
+    }
+    if (condOverall !== null) {
+      const t = trend === "up" ? "最近は上向きです"
+              : trend === "down" ? "最近は下がり気味です"
+              : "大きな変動はありません";
+      lines.push(`在籍者アンケート${conditions.length}件の総合は${condOverall}／5で、${t}。`
+        + `内訳は${CONDITION_QUESTIONS.map((q,i)=>`${q.short}${condAvg[i]}`).join("、")}です。`);
+      // Call out the weakest axis so the manager knows where to start
+      const lowIdx = condAvg.indexOf(Math.min(...condAvg));
+      if (condAvg[lowIdx] < 3) {
+        lines.push(`いちばん低いのは「${CONDITION_QUESTIONS[lowIdx].short}」（${condAvg[lowIdx]}）です。ここが続くと離職につながりやすいので、早めに話を聞くことをおすすめします。`);
+      } else if (condAvg[lowIdx] < 3.5) {
+        lines.push(`相対的に弱いのは「${CONDITION_QUESTIONS[lowIdx].short}」（${condAvg[lowIdx]}）です。`);
+      }
+    }
+    if (peer.count > 0) {
+      lines.push(`スタッフ${peer.count}人から見たタイプは${peer.code}（${COACH[peer.code]?.name||""}）です。`);
+      if (axisNotes.length === 0) {
+        lines.push("自己申告とスタッフの見え方はおおむね一致しています。");
+      } else {
+        axisNotes.slice(0,2).forEach(n=>lines.push(n.text));
+      }
+    }
+  }
+
+  return { rv, topTags, condAvg, condOverall, trend, peer, gap, axisNotes, lines,
+           conditionCount: conditions.length };
+}
+
+// ── Workplace environment scores (在籍者アンケート) ───────────────────────────
+// conditions rows are private to the author and the manager, so the per-shop
+// averages come from a security-definer RPC that returns aggregates only.
+async function getEnvScoresMap() {
+  try {
+    const { data, error } = await supabase.rpc("manager_env_scores");
+    if (error) throw error;
+    const map = {};
+    (data||[]).forEach(r=>{
+      map[r.manager_id] = {
+        relations: Number(r.relations), shift: Number(r.shift_flex),
+        stamina: Number(r.stamina), n: r.n,
+      };
+    });
+    return map;
+  } catch(e) { console.log("manager_env_scores:", e.message); return {}; }
 }
 
 // ── Notifications helpers ───────────────────────────────────────────────────
@@ -645,6 +892,76 @@ function AxisBars({ values, code, ac, compact=false }) {
       ))}
     </div>
   );
+}
+
+// ── 3-axis workplace radar (人間関係 / シフト融通 / 体力余裕, each 1–5) ─────────
+// `size` sets the drawing box; pass fill to let it scale to its container
+// instead (used on the swipe card, where the leftover height varies by font).
+// Pass `labels` to name each corner — without them a triangle alone doesn't say
+// which vertex is which axis.
+function EnvRadar({ values, labels, size=110, color=T.primary, fill=false }) {
+  const W = labels ? 200 : 110;
+  const H = labels ? 158 : 110;
+  const cx = W/2;
+  const cy = labels ? 80 : 55;
+  const r  = labels ? 52 : 45;
+  // Apex at the top, then clockwise: 0 = top, 1 = bottom right, 2 = bottom left.
+  const angle = i => (-Math.PI/2) + i * (2*Math.PI/3);
+  const pt = (i, ratio) => [
+    cx + Math.cos(angle(i)) * r * ratio,
+    cy + Math.sin(angle(i)) * r * ratio,
+  ];
+  const ring = ratio => [0,1,2].map(i=>pt(i,ratio).join(",")).join(" ");
+  const shape = [0,1,2].map(i=>{
+    const v = Math.max(0, Math.min(5, values[i] ?? 0));
+    return pt(i, v/5).join(",");
+  }).join(" ");
+
+  // Label anchors, placed just outside each vertex
+  const labelAt = [
+    { x: cx,              y: cy - r - 10, anchor:"middle" },
+    { x: cx + r*0.87 + 6, y: cy + r*0.5 + 24, anchor:"middle" },
+    { x: cx - r*0.87 - 6, y: cy + r*0.5 + 24, anchor:"middle" },
+  ];
+
+  const dims = fill
+    ? { width:"100%", height:"100%", preserveAspectRatio:"xMidYMid meet" }
+    : { width:size, height: labels ? Math.round(size*H/W) : size };
+
+  return (
+    <svg {...dims} viewBox={`0 0 ${W} ${H}`} style={{ display:"block" }}>
+      {[1, 0.66, 0.33].map(ratio=>(
+        <polygon key={ratio} points={ring(ratio)} fill="none" stroke="#E5E5EA" strokeWidth="1"/>
+      ))}
+      {[0,1,2].map(i=>{
+        const [x,y] = pt(i,1);
+        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#EFEFF4" strokeWidth="1"/>;
+      })}
+      <polygon points={shape} fill={color} fillOpacity="0.17" stroke={color} strokeWidth="2.5"
+        strokeLinejoin="round"/>
+      {[0,1,2].map(i=>{
+        const v = Math.max(0, Math.min(5, values[i] ?? 0));
+        const [x,y] = pt(i, v/5);
+        return <circle key={i} cx={x} cy={y} r="3" fill={color}/>;
+      })}
+      {labels && labels.map((lab,i)=>(
+        <text key={i} x={labelAt[i].x} y={labelAt[i].y} textAnchor={labelAt[i].anchor}
+          fontSize="10" fill={T.text} fontWeight="700"
+          style={{ fontFamily:"inherit" }}>
+          {lab}
+          <tspan fill={color} dx="4" fontWeight="800">{values[i]}</tspan>
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+// Overall score for a shop = the mean of the three axes.
+function envOverall(env) {
+  if (!env) return null;
+  const vals = [env.relations, env.shift, env.stamina].filter(v=>typeof v === "number");
+  if (vals.length < 3) return null;
+  return Math.round((vals.reduce((a,b)=>a+b,0)/3)*10)/10;
 }
 
 function TypeCard({ code, values, ac, bg }) {
@@ -1937,6 +2254,7 @@ function SearchPage({ nav }) {
   const [sort, setSort] = useState("compat");
   const [search, setSearch] = useState("");
   const [cardIdx, setCardIdx] = useState(0);
+  const [cardPage, setCardPage] = useState(0); // page within the current card
   const [drag, setDrag] = useState({x:0,y:0});
   const [exiting, setExiting] = useState(false);
   const [exitDir, setExitDir] = useState(null);
@@ -1972,13 +2290,19 @@ function SearchPage({ nav }) {
       }));
       const base = [...SAMPLE,...submitted];
       // Merge in live user-submitted reviews (adds to seeded rating/reviews)
+      // and the staff peer assessment of the manager's type.
+      const envMap = await getEnvScoresMap();
       const withReviews = await Promise.all(base.map(async m=>{
-        const rv = await getReviews(m.id);
-        if (!rv.length) return m;
+        const [rv, peers] = await Promise.all([getReviews(m.id), getPeerTypes(m.id)]);
+        const peer = peerTypeAggregate(peers);
+        // Live survey scores win over the seeded demo values on sample shops.
+        const env = envMap[m.id] || m.env;
+        const withPeer = { ...m, ...(peer.count>0 ? { peer } : {}), ...(env ? { env } : {}) };
+        if (!rv.length) return withPeer;
         const seededSum = (m.rating||0)*(m.reviews||0);
         const userSum = rv.reduce((a,r)=>a+r.rating,0);
         const count = (m.reviews||0)+rv.length;
-        return { ...m, rating: Math.round(((seededSum+userSum)/count)*10)/10,
+        return { ...withPeer, rating: Math.round(((seededSum+userSum)/count)*10)/10,
           reviews: count, userReviews: rv };
       }));
       setAllManagers(withReviews);
@@ -2012,11 +2336,22 @@ function SearchPage({ nav }) {
     if(!dragging.current) return;
     setDrag({x:e.clientX-startPos.current.x, y:e.clientY-startPos.current.y});
   }
-  function onPointerUp() {
+  function onPointerUp(e) {
     if(!dragging.current) return;
     dragging.current=false;
-    if(Math.abs(drag.x)>100) doSwipe(drag.x>0?"like":"pass");
-    else setDrag({x:0,y:0});
+    if(Math.abs(drag.x)>100) { doSwipe(drag.x>0?"like":"pass"); return; }
+    // Barely moved → treat it as a tap and page through the card, the way a
+    // dating app steps through someone's photos.
+    if(e && Math.abs(drag.x)<8 && Math.abs(drag.y)<8) {
+      const m = allManagers[cardIdx];
+      const total = cardPages(m).length;
+      if(total>1) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const right = (e.clientX - rect.left) > rect.width/2;
+        setCardPage(p => right ? Math.min(total-1, p+1) : Math.max(0, p-1));
+      }
+    }
+    setDrag({x:0,y:0});
   }
   async function doSwipe(dir) {
     const m = allManagers[cardIdx];
@@ -2033,7 +2368,7 @@ function SearchPage({ nav }) {
       setSentLike(m);
     }
     setExitDir(dir); setExiting(true);
-    setTimeout(()=>{ setCardIdx(i=>i+1); setDrag({x:0,y:0}); setExiting(false); setExitDir(null); },350);
+    setTimeout(()=>{ setCardIdx(i=>i+1); setCardPage(0); setDrag({x:0,y:0}); setExiting(false); setExitDir(null); },350);
   }
   async function toggleLike(id) {
     const wasLiked = likes.includes(id);
@@ -2185,7 +2520,7 @@ function SearchPage({ nav }) {
               <div style={{ fontSize:56 }}>✅</div>
               <div style={{ fontSize:18, fontWeight:700 }}>全員チェック済み！</div>
               <div style={{ fontSize:13, color:T.sub }}>LIKEした店長：{likes.length}人</div>
-              <Btn label="もう一度見る" onClick={()=>setCardIdx(0)} variant="primary"/>
+              <Btn label="もう一度見る" onClick={()=>{ setCardIdx(0); setCardPage(0); }} variant="primary"/>
               <Btn label="一覧で見る" onClick={()=>setMode("list")} variant="ghost"/>
             </div>
           ) : (
@@ -2216,9 +2551,14 @@ function SearchPage({ nav }) {
                       color:T.pass, fontSize:19, fontWeight:900, transform:"rotate(15deg)",
                       opacity:Math.min(1,(-drag.x-60)/60) }}>PASS ✗</div>
                   )}
-                  <SwipeCard m={curM} compat={getCompat(curM)}/>
+                  <SwipeCard m={curM} compat={getCompat(curM)} page={cardPage}/>
                 </div>
               </div>
+              {cardPages(curM).length>1 && (
+                <div style={{ fontSize:10, color:T.sub, marginTop:8 }}>
+                  カードをタップすると{cardPage===0 ? "職場環境" : "店長のプロフィール"}を表示します
+                </div>
+              )}
 
               {/* Buttons */}
               <div style={{ display:"flex", gap:24, marginTop:20, alignItems:"center" }}>
@@ -2288,8 +2628,14 @@ function SearchPage({ nav }) {
                         <Heart size={18} color={isLiked?T.primary:"#E0E0E0"} fill={isLiked?T.primary:"none"}/>
                       </button>
                     </div>
-                    <div style={{ display:"flex", gap:6, marginTop:5, alignItems:"center" }}>
+                    <div style={{ display:"flex", gap:6, marginTop:5, alignItems:"center", flexWrap:"wrap" }}>
                       <span style={{ fontFamily:"monospace", fontSize:10, fontWeight:700, color:m.ac }}>{m.mbti.code}</span>
+                      {m.peer?.count>0 && (
+                        <span style={{ fontSize:9, color:T.sub, background:"#F2F2F7",
+                          borderRadius:10, padding:"1px 7px" }}>
+                          スタッフ<span style={{ fontFamily:"monospace", fontWeight:700 }}>{m.peer.code}</span>・{m.peer.count}人
+                        </span>
+                      )}
                       {m.rating>0 && <span style={{ fontSize:10, color:"#FF9F0A" }}>{"★".repeat(Math.round(m.rating))}</span>}
                     </div>
                     <div style={{ marginTop:7 }}>
@@ -2452,12 +2798,103 @@ function MatchModal({ manager, compat, email, onClose, onGoMatches, seekerName }
   );
 }
 
-function SwipeCard({ m, compat }) {
+// Which pages this card has. Page 0 is the manager; page 1 is the shop's
+// 在籍者アンケート, and only exists once somebody has answered it.
+function cardPages(m) {
+  const pages = ["profile"];
+  if (m?.env && typeof m.env.relations === "number") pages.push("env");
+  return pages;
+}
+
+function SwipeCard({ m, compat, page=0 }) {
   const [imgErr, setImgErr] = useState(false);
+  const [storeImgErr, setStoreImgErr] = useState(false);
   const cc = compat>=80?T.like:compat>=60?"#FF9F0A":T.pass;
+  const pages = cardPages(m);
+  const view = pages[Math.min(page, pages.length-1)] || "profile";
+  const overall = envOverall(m.env);
+
   return (
-    <div style={{ height:"100%", display:"flex", flexDirection:"column" }}>
-      {/* Photo area */}
+    <div style={{ height:"100%", display:"flex", flexDirection:"column", position:"relative" }}>
+      {/* Page indicator — tap the card's left/right half to move between pages */}
+      {pages.length>1 && (
+        <div style={{ position:"absolute", top:7, left:10, right:10, display:"flex", gap:4, zIndex:20 }}>
+          {pages.map((_,i)=>{
+            const on = i===Math.min(page,pages.length-1);
+            return (
+              <div key={i} style={{ flex:1, height:3, borderRadius:2,
+                background: view==="env"
+                  ? (on ? "#C7C7CC" : "#EFEFF4")
+                  : (on ? "#fff" : "rgba(255,255,255,0.4)") }}/>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Page 1: the shop's own page — no photo, the survey fills the card */}
+      {view==="env" ? (
+        <div style={{ flex:1, minHeight:0, overflow:"hidden", padding:"22px 18px 16px",
+          display:"flex", flexDirection:"column" }}>
+          <div style={{ flexShrink:0 }}>
+            <div style={{ fontSize:15, fontWeight:700, color:T.text, overflow:"hidden",
+              textOverflow:"ellipsis", whiteSpace:"nowrap" }}>📍 {m.shop}</div>
+            <div style={{ fontSize:11, color:T.sub, marginTop:2 }}>
+              {m.name}店長{m.pay ? ` ・ 時給¥${m.pay}` : ""}
+            </div>
+          </div>
+
+          <div style={{ flexShrink:0, borderTop:`1px solid ${T.border}`, marginTop:12, paddingTop:12 }}>
+            <div style={{ fontSize:12, fontWeight:700, color:T.text }}>総合評価（在籍者アンケート）</div>
+            <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:6 }}>
+              <StarRating value={Math.round(overall||0)} size={16} readOnly/>
+              <span style={{ fontSize:24, fontWeight:800, color:T.text, lineHeight:1 }}>{overall ?? "-"}</span>
+              <span style={{ fontSize:10, color:T.sub, marginLeft:"auto" }}>回答{m.env.n}名</span>
+            </div>
+            <div style={{ fontSize:9, color:T.sub, marginTop:5 }}>
+              3軸の平均（{m.env.relations}＋{m.env.shift}＋{m.env.stamina}）÷ 3
+            </div>
+          </div>
+
+          {/* Radar takes the leftover height, so nothing is ever clipped */}
+          <div style={{ flex:1, minHeight:120, display:"flex", justifyContent:"center",
+            alignItems:"center", marginTop:4, overflow:"hidden" }}>
+            <EnvRadar values={[m.env.relations, m.env.shift, m.env.stamina]}
+              labels={CONDITION_QUESTIONS.map(q=>q.short)} fill/>
+          </div>
+
+          <div style={{ flexShrink:0, display:"flex", flexDirection:"column", gap:7 }}>
+            {CONDITION_QUESTIONS.map((q,i)=>{
+              const v = [m.env.relations, m.env.shift, m.env.stamina][i];
+              return (
+                <div key={q.key} style={{ display:"flex", alignItems:"center", gap:8 }}>
+                  <span style={{ fontSize:10, color:T.sub, width:76, flexShrink:0 }}>{q.short}</span>
+                  <div style={{ flex:1, height:7, background:"#EFEFF4", borderRadius:4, overflow:"hidden" }}>
+                    <div style={{ height:"100%", borderRadius:4, background:T.primary,
+                      width:`${Math.max(0,Math.min(100,(v/5)*100))}%` }}/>
+                  </div>
+                  <span style={{ fontSize:12, fontWeight:800, color:T.text, width:26,
+                    textAlign:"right", flexShrink:0 }}>{v}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {m.rating>0 && (
+            <div style={{ flexShrink:0, display:"flex", alignItems:"center", gap:6, marginTop:10,
+              background:"#FFFBF0", borderRadius:9, padding:"6px 10px" }}>
+              <StarRating value={Math.round(m.rating)} size={11} readOnly/>
+              <span style={{ fontSize:11, fontWeight:700, color:"#B45309" }}>{m.rating}</span>
+              <span style={{ fontSize:9, color:T.sub }}>／{m.reviews||0}件のクチコミ</span>
+            </div>
+          )}
+
+          <div style={{ flexShrink:0, fontSize:8, color:T.sub, marginTop:8, lineHeight:1.4 }}>
+            体力面の余裕は高いほど無理なく働けていることを表します
+          </div>
+        </div>
+      ) : (
+      /* Page 0: the manager */
+      <>
       <div style={{ height:220, background:m.bg, position:"relative", overflow:"hidden", flexShrink:0 }}>
         {!imgErr && m.photoUrl ? (
           <img src={m.photoUrl} alt={m.name} onError={()=>setImgErr(true)}
@@ -2470,8 +2907,7 @@ function SwipeCard({ m, compat }) {
           </div>
         )}
         <div style={{ position:"absolute", inset:0, background:"linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.3) 100%)", pointerEvents:"none" }}/>
-        {/* Recruiting badge */}
-        <div style={{ position:"absolute", top:10, left:12,
+        <div style={{ position:"absolute", top: pages.length>1 ? 18 : 10, left:12,
           background: m.recruiting!==false ? "rgba(52,199,89,0.95)" : "rgba(0,0,0,0.5)",
           borderRadius:20, padding:"4px 11px", fontSize:10, fontWeight:700, color:"#fff" }}>
           {m.recruiting!==false ? "🟢 募集中" : "募集停止中"}
@@ -2480,8 +2916,8 @@ function SwipeCard({ m, compat }) {
           background:"rgba(255,255,255,0.88)", borderRadius:20, padding:"4px 12px",
           fontSize:10, fontWeight:500, color:T.text, textAlign:"center" }}>📍 {m.shop}</div>
       </div>
-      {/* Info */}
-      <div style={{ padding:"12px 14px 10px", flex:1, overflow:"hidden" }}>
+      <div style={{ padding:"12px 14px 10px", flex:1, minHeight:0, overflow:"hidden",
+        display:"flex", flexDirection:"column" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
           <div>
             <div style={{ fontSize:17, fontWeight:700, color:T.text }}>
@@ -2493,30 +2929,44 @@ function SwipeCard({ m, compat }) {
           </div>
           <CompatCircle value={compat} size={56}/>
         </div>
-        {/* Coach type */}
-        <div style={{ background:m.bg, borderRadius:10, padding:"8px 10px", marginTop:10 }}>
-          <div style={{ fontSize:9, fontWeight:600, color:m.ac, marginBottom:2 }}>🏆 監督タイプ</div>
-          <div style={{ fontSize:12, fontWeight:700, color:m.ac }}>{COACH[m.mbti.code]?.name||""}</div>
+        {/* Coach type — the manager's own answers, and how the staff see them */}
+        <div style={{ display:"flex", gap:6, marginTop:10 }}>
+          <div style={{ flex:1, minWidth:0, background:m.bg, borderRadius:10, padding:"8px 10px" }}>
+            <div style={{ fontSize:9, fontWeight:600, color:m.ac, marginBottom:2 }}>
+              🏆 {m.peer?.count>0 ? "店長の自己申告" : "監督タイプ"}
+            </div>
+            <div style={{ fontSize:12, fontWeight:700, color:m.ac, overflow:"hidden",
+              textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[m.mbti.code]?.name||""}</div>
+          </div>
+          {m.peer?.count>0 && (
+            <div style={{ flex:1, minWidth:0, background:"#F2F2F7", borderRadius:10, padding:"8px 10px" }}>
+              <div style={{ fontSize:9, fontWeight:600, color:T.sub, marginBottom:2 }}>
+                🧭 スタッフ{m.peer.count}人から見ると
+              </div>
+              <div style={{ fontSize:12, fontWeight:700, color:T.text, overflow:"hidden",
+                textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[m.peer.code]?.name||""}</div>
+            </div>
+          )}
         </div>
         {/* Quote */}
         {m.catchphrase && (
-          <div style={{ background:"#F7F7F7", borderRadius:10, padding:"8px 10px", marginTop:8,
-            fontSize:11, color:T.sub, fontStyle:"italic", lineHeight:1.5 }}>「{m.catchphrase}」</div>
+          <div style={{ background:"#F7F7F7", borderRadius:10, padding:"7px 10px", marginTop:8,
+            fontSize:11, color:T.sub, fontStyle:"italic", lineHeight:1.5,
+            flexShrink:1, minHeight:0,
+            overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>「{m.catchphrase}」</div>
         )}
         {/* Recruiting roles */}
         {m.recruiting!==false && (m.recruitRoles||[]).length>0 && (
-          <div style={{ marginTop:8 }}>
-            <div style={{ fontSize:9, fontWeight:600, color:T.sub, marginBottom:4 }}>募集職種</div>
-            <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>
-              {(m.recruitRoles||[]).slice(0,4).map((r,i)=>(
-                <span key={i} style={{ fontSize:10, fontWeight:600, color:m.ac, background:m.bg,
-                  borderRadius:20, padding:"3px 9px" }}>{r}</span>
-              ))}
-            </div>
+          <div style={{ display:"flex", gap:5, marginTop:8, overflow:"hidden",
+            height:22, flexShrink:1, minHeight:0 }}>
+            {(m.recruitRoles||[]).slice(0,3).map((r,i)=>(
+              <span key={i} style={{ fontSize:10, fontWeight:600, color:m.ac, background:m.bg,
+                borderRadius:20, padding:"3px 9px", whiteSpace:"nowrap" }}>{r}</span>
+            ))}
           </div>
         )}
-        {/* Stats */}
-        <div style={{ display:"flex", marginTop:10 }}>
+        {/* Stats — pinned to the bottom so it stays visible on any font */}
+        <div style={{ display:"flex", marginTop:"auto", paddingTop:10, flexShrink:0 }}>
           {[[`¥${m.pay}`,"時給"],[`${m.retention>0?m.retention+"%":"-"}`,"3ヶ月継続"],[`${m.reviews||0}件`,"口コミ"]].map(([v,l],i)=>(
             <div key={l} style={{ flex:1, textAlign:"center", borderLeft:i>0?`1px solid #F0F0F0`:"none" }}>
               <div style={{ fontSize:13, fontWeight:700, color:T.text }}>{v}</div>
@@ -2524,22 +2974,9 @@ function SwipeCard({ m, compat }) {
             </div>
           ))}
         </div>
-        {/* Rating + latest review */}
-        {m.rating>0 && (
-          <div style={{ marginTop:10, background:"#FFFBF0", borderRadius:10, padding:"8px 10px" }}>
-            <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-              <StarRating value={Math.round(m.rating)} size={13} readOnly/>
-              <span style={{ fontSize:12, fontWeight:700, color:"#B45309" }}>{m.rating}</span>
-              <span style={{ fontSize:9, color:T.sub }}>／ {m.reviews||0}件のクチコミ</span>
-            </div>
-            {m.userReviews && m.userReviews[0]?.text && (
-              <div style={{ fontSize:10, color:"#666", lineHeight:1.5, marginTop:5 }}>
-                「{m.userReviews[0].text.slice(0,44)}{m.userReviews[0].text.length>44?"…":""}」
-              </div>
-            )}
-          </div>
-        )}
       </div>
+      </>
+      )}
     </div>
   );
 }
@@ -2773,14 +3210,163 @@ function ReviewModal({ match, onClose, onSubmitted }) {
   );
 }
 
+// ── Peer Type Modal (a student who works there rates their manager) ─────────
+function PeerTypeModal({ match, existing, onClose, onSubmitted }) {
+  const [step, setStep] = useState(existing ? "intro" : "intro"); // intro | quiz | done
+  const [qIdx, setQIdx] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  async function answer(choice) {
+    const next = [...answers, choice];
+    setAnswers(next);
+    if (next.length < PEER_QUIZ.length) {
+      setQIdx(i=>i+1);
+      return;
+    }
+    setBusy(true);
+    const r = await addPeerType(match.managerId, next);
+    setResult(r);
+    setBusy(false);
+    setStep("done");
+    onSubmitted && onSubmitted();
+  }
+
+  function restart() {
+    setAnswers([]); setQIdx(0); setResult(null); setStep("quiz");
+  }
+
+  const q = PEER_QUIZ[qIdx];
+  const ct = result ? (COACH[result.code] || {}) : {};
+
+  return (
+    <div onClick={onClose} style={{ position:"fixed", inset:0, zIndex:600,
+      background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div onClick={e=>e.stopPropagation()} style={{ width:"100%", maxWidth:480,
+        background:"#fff", borderTopLeftRadius:20, borderTopRightRadius:20,
+        maxHeight:"88vh", display:"flex", flexDirection:"column" }}>
+        <div style={{ padding:"16px 20px", borderBottom:`1px solid ${T.border}`,
+          display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+          <span style={{ fontSize:16, fontWeight:700, color:T.text }}>店長のタイプを評価</span>
+          <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", padding:0 }}>
+            <X size={22} color={T.sub}/>
+          </button>
+        </div>
+
+        <div style={{ padding:"20px", overflowY:"auto" }}>
+          {step==="intro" && (
+            <div>
+              <div style={{ fontSize:14, fontWeight:700, color:T.text }}>{match.shop}</div>
+              <div style={{ fontSize:12, color:T.sub, marginBottom:18 }}>{match.managerName}さんについて答えます</div>
+
+              {existing && (
+                <div style={{ background:"#F2F2F7", borderRadius:12, padding:"12px 14px", marginBottom:16 }}>
+                  <div style={{ fontSize:11, color:T.sub, marginBottom:4 }}>あなたの前回の回答</div>
+                  <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                    <span style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:T.primary }}>{existing.code}</span>
+                    <span style={{ fontSize:12, color:T.text }}>{COACH[existing.code]?.name||""}</span>
+                  </div>
+                  <div style={{ fontSize:11, color:T.sub, marginTop:6 }}>
+                    答え直すと、前回の回答は上書きされます。
+                  </div>
+                </div>
+              )}
+
+              <div style={{ background:"#FFF8E6", border:"1px solid #FFE3A3", borderRadius:12,
+                padding:"13px 15px", marginBottom:18 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:"#B45309", marginBottom:6 }}>
+                  実際に働いている人だけが答えられます
+                </div>
+                <div style={{ fontSize:11, color:"#8A6410", lineHeight:1.6 }}>
+                  8問、約1分です。店長の自己申告タイプと並べて、他の学生に表示されます。<br/>
+                  誰がどう答えたかは店長にも他の学生にも分かりません。平均だけが公開されます。
+                </div>
+              </div>
+
+              <button onClick={()=>setStep("quiz")} style={{
+                width:"100%", padding:"14px", background:T.primary, color:"#fff",
+                border:"none", borderRadius:12, fontSize:14, fontWeight:700, cursor:"pointer" }}>
+                {existing ? "答え直す →" : "評価をはじめる →"}
+              </button>
+            </div>
+          )}
+
+          {step==="quiz" && (
+            <div>
+              {/* Progress */}
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:8 }}>
+                <span style={{ fontSize:11, fontWeight:700, color:T.primary }}>Q{qIdx+1} / {PEER_QUIZ.length}</span>
+                <span style={{ fontSize:11, color:T.sub }}>{AXES[q.axis].label}</span>
+              </div>
+              <div style={{ height:4, background:"#F2F2F7", borderRadius:2, overflow:"hidden", marginBottom:20 }}>
+                <div style={{ height:"100%", background:T.primary, borderRadius:2,
+                  width:`${(qIdx/PEER_QUIZ.length)*100}%`, transition:"width 0.25s" }}/>
+              </div>
+
+              <div style={{ fontSize:15, fontWeight:700, color:T.text, lineHeight:1.6, marginBottom:18 }}>
+                {q.q}
+              </div>
+
+              <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+                {[["A",q.a],["B",q.b]].map(([key,label])=>(
+                  <button key={key} onClick={()=>answer(key)} disabled={busy} style={{
+                    textAlign:"left", padding:"14px 16px", borderRadius:12, cursor:busy?"wait":"pointer",
+                    border:`1.5px solid ${T.border}`, background:"#fff", color:T.text,
+                    fontSize:13, lineHeight:1.6, fontFamily:"inherit" }}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {qIdx>0 && (
+                <button onClick={()=>{ setQIdx(i=>i-1); setAnswers(a=>a.slice(0,-1)); }}
+                  style={{ marginTop:14, background:"none", border:"none", cursor:"pointer",
+                    fontSize:12, color:T.sub, padding:0 }}>← 1つ戻る</button>
+              )}
+            </div>
+          )}
+
+          {step==="done" && result && (
+            <div>
+              <div style={{ textAlign:"center", marginBottom:16 }}>
+                <div style={{ fontSize:28, marginBottom:6 }}>✅</div>
+                <div style={{ fontSize:15, fontWeight:700, color:T.text }}>評価を送信しました</div>
+                <div style={{ fontSize:12, color:T.sub, marginTop:4 }}>
+                  あなたから見た{match.managerName}さんのタイプ
+                </div>
+              </div>
+              <TypeCard code={result.code} values={result.values} ac={T.primary} bg="#FFF0EE"/>
+              <div style={{ fontSize:12, color:T.sub, textAlign:"center", marginTop:10, lineHeight:1.6 }}>
+                🏆 {ct.name||""}<br/>
+                他の学生の回答と平均され、店長カードに表示されます。
+              </div>
+              <div style={{ display:"flex", gap:8, marginTop:18 }}>
+                <button onClick={restart} style={{ flex:1, padding:"13px", background:"#F2F2F7",
+                  color:T.sub, border:"none", borderRadius:12, fontSize:13, fontWeight:700, cursor:"pointer" }}>
+                  答え直す
+                </button>
+                <button onClick={onClose} style={{ flex:2, padding:"13px", background:T.primary,
+                  color:"#fff", border:"none", borderRadius:12, fontSize:13, fontWeight:700, cursor:"pointer" }}>
+                  閉じる
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ══ MY PAGE ════════════════════════════════════════════════════════════════
 function MyPage({ nav }) {
   const [profile, setProfile] = useState(null);
   const [likes, setLikes] = useState([]);
   const [allManagers, setAllManagers] = useState(SAMPLE);
-  const [condition, setCondition] = useState([]);      // [{date, shopId, shopName, scores:[q1,q2], note}]
+  const [condition, setCondition] = useState([]);      // [{date, shopId, shopName, scores:[人間関係, シフト融通, 体力余裕], note}]
   const [checkShopId, setCheckShopId] = useState(null); // shop currently being checked
-  const [checkScores, setCheckScores] = useState([null,null]);
+  const [checkScores, setCheckScores] = useState([null,null,null]);
   const [checkNote, setCheckNote] = useState("");
   const [checkDone, setCheckDone] = useState(false);
   const [settingUp, setSettingUp] = useState(false);
@@ -2788,8 +3374,21 @@ function MyPage({ nav }) {
   const [chatMatch, setChatMatch] = useState(null);
   const [reviewMatch, setReviewMatch] = useState(null);
   const [reviewFlash, setReviewFlash] = useState(false);
+  const [peerMatch, setPeerMatch] = useState(null);       // match being peer-rated
+  const [myPeerByShop, setMyPeerByShop] = useState({});   // managerId -> my own rating
+  const [peerFlash, setPeerFlash] = useState(false);
   const [unreadByShop, setUnreadByShop] = useState({});
   const [tab, setTab] = useState("matches");
+
+  // Which matched shops has this student already rated?
+  async function refreshMyPeerTypes(mts) {
+    const map = {};
+    for (const mt of (mts||matches)) {
+      const mine = await getMyPeerType(mt.managerId);
+      if (mine) map[mt.managerId] = mine;
+    }
+    setMyPeerByShop(map);
+  }
 
   async function refreshUnread(mts) {
     const map = {};
@@ -2841,7 +3440,7 @@ function MyPage({ nav }) {
       }
       const localMt = (await stGet("matches")) || [];
       mt = [...mt, ...localMt];
-      if(mt){ setMatches(mt); await refreshUnread(mt); }
+      if(mt){ setMatches(mt); await refreshUnread(mt); await refreshMyPeerTypes(mt); }
       const rawM = await getAllManagers();
       const submitted = rawM.map(mm=>({
         id: mm.id, name: mm.name, shop: mm.shop, mbti: { code: mm.mbti_code, values: mm.mbti_values||[] },
@@ -2872,7 +3471,7 @@ function MyPage({ nav }) {
 
   function startCheck(shopId) {
     setCheckShopId(shopId);
-    setCheckScores([null,null]);
+    setCheckScores([null,null,null]);
     setCheckNote("");
     setCheckDone(false);
     setTab("condition");
@@ -3049,6 +3648,18 @@ function MyPage({ nav }) {
                         <Star size={14} color="#FF9F0A"/> クチコミを書く
                       </button>
                     </div>
+                    {/* Peer assessment: students who work here rate the manager's type */}
+                    <button onClick={()=>setPeerMatch(mt)}
+                      style={{ width:"100%", padding:"11px", border:"none",
+                        borderTop:`1px solid ${T.border}`, cursor:"pointer",
+                        background: myPeerByShop[mt.managerId] ? "#FAFAFA" : "none",
+                        fontSize:12, fontWeight:700,
+                        color: myPeerByShop[mt.managerId] ? T.sub : T.text,
+                        display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                      🧭 {myPeerByShop[mt.managerId]
+                            ? `店長タイプを評価済み（${myPeerByShop[mt.managerId].code}）`
+                            : "店長のタイプを評価する"}
+                    </button>
                   </div>
                 );
               })}
@@ -3134,7 +3745,7 @@ function MyPage({ nav }) {
                       {workplaces.find(w=>w.id===checkShopId)?.name}
                     </div>
                   </div>
-                  <div style={{ fontSize:12, color:T.sub, marginBottom:18, paddingLeft:26 }}>2問だけ答えてください</div>
+                  <div style={{ fontSize:12, color:T.sub, marginBottom:18, paddingLeft:26 }}>3問だけ答えてください</div>
 
                   {CONDITION_QUESTIONS.map((q,qi)=>(
                     <div key={q.key} style={{ marginBottom:20 }}>
@@ -3228,7 +3839,8 @@ function MyPage({ nav }) {
               <div style={{ fontSize:13, fontWeight:700, color:T.text, marginBottom:8 }}>記録履歴</div>
               <div style={{ display:"flex", flexDirection:"column" }}>
                 {condition.slice(0,8).map((c,i)=>{
-                  const avg = (c.scores[0]+c.scores[1])/2;
+                  const vals = (c.scores||[]).filter(v=>typeof v==="number");
+                  const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 3;
                   return (
                     <div key={i} style={{ padding:"10px 0",
                       borderBottom:i<Math.min(condition.length,8)-1?`1px solid ${T.border}`:"none" }}>
@@ -3240,7 +3852,7 @@ function MyPage({ nav }) {
                           <div style={{ display:"flex", gap:8, marginTop:3 }}>
                             {c.scores.map((s,si)=>(
                               <div key={si} style={{ flex:1 }}>
-                                <div style={{ fontSize:8, color:T.sub, marginBottom:2 }}>{CONDITION_QUESTIONS[si].label.replace("は？","").replace("今の","")}</div>
+                                <div style={{ fontSize:8, color:T.sub, marginBottom:2 }}>{CONDITION_QUESTIONS[si]?.short || ""}</div>
                                 <div style={{ height:3, background:"#F2F2F7", borderRadius:2, overflow:"hidden" }}>
                                   <div style={{ height:"100%", borderRadius:2, width:`${s*20}%`,
                                     background:s>=4?T.like:s>=3?"#FF9F0A":T.pass }}/>
@@ -3277,12 +3889,30 @@ function MyPage({ nav }) {
           onSubmitted={()=>{ setReviewFlash(true); setTimeout(()=>setReviewFlash(false), 2500); }}/>
       )}
 
+      {peerMatch && (
+        <PeerTypeModal match={peerMatch} existing={myPeerByShop[peerMatch.managerId]}
+          onClose={()=>setPeerMatch(null)}
+          onSubmitted={()=>{
+            refreshMyPeerTypes();
+            setPeerFlash(true); setTimeout(()=>setPeerFlash(false), 2500);
+          }}/>
+      )}
+
       {reviewFlash && (
         <div style={{ position:"fixed", bottom:90, left:"50%", transform:"translateX(-50%)",
           background:T.text, color:"#fff", borderRadius:24, padding:"10px 20px",
           fontSize:13, fontWeight:600, zIndex:400, whiteSpace:"nowrap",
           boxShadow:"0 4px 16px rgba(0,0,0,0.2)" }}>
           ⭐ クチコミを投稿しました
+        </div>
+      )}
+
+      {peerFlash && (
+        <div style={{ position:"fixed", bottom:90, left:"50%", transform:"translateX(-50%)",
+          background:T.text, color:"#fff", borderRadius:24, padding:"10px 20px",
+          fontSize:13, fontWeight:600, zIndex:400, whiteSpace:"nowrap",
+          boxShadow:"0 4px 16px rgba(0,0,0,0.2)" }}>
+          🧭 店長タイプの評価を送信しました
         </div>
       )}
     </div>
@@ -3381,6 +4011,7 @@ function SeekerProfilePage({ nav }) {
     desiredGenres:[], desiredAreas:[], desiredPayMin:"", desiredDays:[], prTags:[],
     seeking:true, // バイトを探し中かどうか
     mbtiCode:"", mbtiValues:[],
+    realMbti:"", // 一般的なMBTI（自己申告・任意）
   };
   const [profile, setProfile] = useState(empty);
   const [editing, setEditing] = useState(false);
@@ -3402,6 +4033,7 @@ function SeekerProfilePage({ nav }) {
         desiredDays: dbProfile.desired_days||[], prTags: dbProfile.pr_tags||[],
         seeking: dbProfile.seeking, email: me.user.email,
         mbtiCode: dbProfile.mbti_code, mbtiValues: dbProfile.mbti_values||[],
+        realMbti: dbProfile.real_mbti || "",
       } : await stGet("seeker_full_profile");
       const t = await stGet("seeker_type");
       const n = await stGet("seeker_name");
@@ -3629,6 +4261,37 @@ function SeekerProfilePage({ nav }) {
           )}
         </div>
 
+        {/* ── MBTI (self-reported, optional) ── */}
+        <div style={{ background:"#fff", borderRadius:16, padding:"18px 20px",
+          border:`1px solid ${T.border}`, marginBottom:14 }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:4 }}>
+            <span style={{ fontSize:14, fontWeight:700, color:T.text }}>MBTI</span>
+            <span style={{ fontSize:10, color:T.sub, background:"#F2F2F7",
+              borderRadius:10, padding:"2px 8px" }}>任意</span>
+          </div>
+          <div style={{ fontSize:11, color:T.sub, lineHeight:1.6, marginBottom:12 }}>
+            一般的なMBTIを知っていれば入力できます。相性スコアの計算には使いません。
+            マッチした店長があなたを知る手がかりになります。
+          </div>
+          {editing ? (
+            <select value={profile.realMbti||""} onChange={e=>setP("realMbti", e.target.value)}
+              style={{ width:"100%", boxSizing:"border-box", padding:"10px 12px",
+                border:`1.5px solid ${T.border}`, borderRadius:10, fontSize:13,
+                outline:"none", fontFamily:"inherit", background:"#fff",
+                color: profile.realMbti?T.text:T.sub }}>
+              <option value="">未設定 / わからない</option>
+              {MBTI_TYPES.map(t=>(
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
+          ) : (
+            <div style={{ fontSize:13, color:profile.realMbti?T.text:T.sub, fontWeight:profile.realMbti?700:400,
+              fontFamily:profile.realMbti?"monospace":"inherit" }}>
+              {profile.realMbti || "未設定"}
+            </div>
+          )}
+        </div>
+
         {/* ── Job-seeking status ── */}
         <div style={{ background:"#fff", borderRadius:16, padding:"18px 20px", border:`1px solid ${T.border}`, marginBottom:14 }}>
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12 }}>
@@ -3820,6 +4483,7 @@ function ManagerDashboard({ nav }) {
   const [incoming, setIncoming] = useState(INCOMING_SEEKERS);
   const [chatMatch, setChatMatch] = useState(null);
   const [matchCelebrate, setMatchCelebrate] = useState(null);
+  const [feedback, setFeedback] = useState(null);
   const [loading, setLoading] = useState(true);
 
   async function refresh() {
@@ -3852,12 +4516,13 @@ function ManagerDashboard({ nav }) {
     if (me && sel) {
       try {
         const { data: rows } = await supabase
-          .from("matches").select("*, seekers(name, mbti_code)")
+          .from("matches").select("*, seekers(name, mbti_code, real_mbti)")
           .eq("manager_id", sel.id);
         mt = (rows||[]).map(r => ({
           id: r.id, managerId: r.manager_id, managerName: sel.name, shop: sel.shop,
           seekerEmail: r.seeker_id, seekerName: r.seekers?.name || "学生",
-          code: r.seekers?.mbti_code || "", compat: r.compat || 75, matchedAt: r.created_at,
+          code: r.seekers?.mbti_code || "", realMbti: r.seekers?.real_mbti || "",
+          compat: r.compat || 75, matchedAt: r.created_at,
         }));
       } catch(e) { console.log("read manager matches:", e.message); }
     }
@@ -3870,7 +4535,7 @@ function ManagerDashboard({ nav }) {
     if (sel && me) {
       try {
         const { data: likeRows } = await supabase
-          .from("likes").select("seeker_id, created_at, seekers(name, year, faculty, mbti_code, mbti_values, pr_tags)")
+          .from("likes").select("seeker_id, created_at, seekers(name, year, faculty, mbti_code, mbti_values, real_mbti, pr_tags)")
           .eq("manager_id", sel.id);
         incomingFromDb = (likeRows||[]).map(r => ({
           id: r.seeker_id, seekerEmail: r.seeker_id,
@@ -3878,6 +4543,7 @@ function ManagerDashboard({ nav }) {
           faculty: [r.seekers?.year, r.seekers?.faculty].filter(Boolean).join(" "),
           code: r.seekers?.mbti_code || "",
           values: r.seekers?.mbti_values || [50,50,50,50],
+          realMbti: r.seekers?.real_mbti || "",
           compat: 75, pr: r.seekers?.pr_tags || [],
         }));
       } catch(e) { console.log("read likes:", e.message); }
@@ -3891,6 +4557,23 @@ function ManagerDashboard({ nav }) {
       .filter(s=>!matchedEmails.has(s.seekerEmail || s.id));
     const seen = new Set();
     setIncoming(merged.filter(s=>{ const k=s.seekerEmail||s.id; if(seen.has(k))return false; seen.add(k); return true; }));
+
+    // Feedback summary: reviews + condition checks + the staff peer assessment.
+    if (sel) {
+      try {
+        const [rvs, peers] = await Promise.all([getReviews(sel.id), getPeerTypes(sel.id)]);
+        let conds = [];
+        if (me && !String(sel.id).startsWith("s")) {
+          const { data: cRows } = await supabase
+            .from("conditions").select("scores, created_at").eq("manager_id", sel.id);
+          conds = (cRows||[]).map(c=>({ scores: c.scores||[], at: c.created_at }));
+        }
+        setFeedback(buildFeedbackSummary({
+          reviews: rvs, conditions: conds, peers,
+          selfValues: sel.mbti?.values || [],
+        }));
+      } catch(e) { console.log("feedback summary:", e.message); }
+    }
     setLoading(false);
   }
   useEffect(()=>{ refresh(); },[]);
@@ -4006,6 +4689,12 @@ function ManagerDashboard({ nav }) {
                         <div style={{ fontSize:11, color:T.sub }}>{s.faculty}</div>
                         <div style={{ display:"flex", gap:5, marginTop:4, flexWrap:"wrap" }}>
                           <span style={{ fontFamily:"monospace", fontSize:10, fontWeight:700, color:T.primary }}>{s.code}</span>
+                          {s.realMbti && (
+                            <span style={{ fontFamily:"monospace", fontSize:9, fontWeight:700, color:T.sub,
+                              background:"#F2F2F7", padding:"1px 7px", borderRadius:10 }}>
+                              MBTI {s.realMbti}
+                            </span>
+                          )}
                           {s.pr.map(p=>(
                             <span key={p} style={{ fontSize:9, background:"#F2F2F7", color:T.sub, padding:"1px 7px", borderRadius:10 }}>{p}</span>
                           ))}
@@ -4053,7 +4742,13 @@ function ManagerDashboard({ nav }) {
                   <div style={{ width:44, height:44, borderRadius:"50%", background:"#F2F2F7",
                     display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, flexShrink:0 }}>🙋</div>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:13, fontWeight:600, color:T.text }}>{seekerLabel}</div>
+                    <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                      <span style={{ fontSize:13, fontWeight:600, color:T.text }}>{seekerLabel}</span>
+                      {mt.realMbti && (
+                        <span style={{ fontFamily:"monospace", fontSize:9, fontWeight:700, color:T.sub,
+                          background:"#F2F2F7", padding:"1px 7px", borderRadius:10 }}>{mt.realMbti}</span>
+                      )}
+                    </div>
                     <div style={{ fontSize:11, color:T.sub }}>
                       {new Date(mt.matchedAt).toLocaleDateString("ja-JP",{month:"short",day:"numeric"})} にマッチ
                     </div>
@@ -4069,6 +4764,113 @@ function ManagerDashboard({ nav }) {
             </div>
           )}
         </div>
+
+        {/* Feedback summary (aggregated — no individual comments) */}
+        {feedback && (
+          <div style={{ background:"#fff", borderRadius:16, padding:"18px", border:`1px solid ${T.border}`, marginBottom:14 }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:4 }}>
+              <span style={{ fontSize:14, fontWeight:700, color:T.text }}>学生からのフィードバック要約</span>
+              <span style={{ fontSize:10, color:T.sub }}>自動集計</span>
+            </div>
+            <div style={{ fontSize:11, color:T.sub, marginBottom:14, lineHeight:1.6 }}>
+              誰が何を書いたかは表示されません。集まった回答の傾向だけをまとめています。
+            </div>
+
+            {/* Numbers */}
+            <div style={{ display:"flex", gap:8, marginBottom:14 }}>
+              {[
+                [feedback.rv.count>0 ? feedback.rv.avg : "-", `クチコミ${feedback.rv.count}件`, "#FF9F0A"],
+                [feedback.condOverall ?? "-", `職場環境(${feedback.conditionCount})`, T.like],
+                [feedback.peer.count>0 ? feedback.peer.count : "-", "タイプ評価", T.primary],
+              ].map(([v,l,c],i)=>(
+                <div key={i} style={{ flex:1, background:"#FAFAFA", borderRadius:12, padding:"12px 6px",
+                  textAlign:"center" }}>
+                  <div style={{ fontSize:19, fontWeight:800, color:c }}>{v}</div>
+                  <div style={{ fontSize:9, color:T.sub, marginTop:2 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* The same 3-axis view students see on the swipe card */}
+            {feedback.condOverall !== null && (
+              <div style={{ marginBottom:14 }}>
+                <div style={{ fontSize:11, fontWeight:700, color:T.sub, marginBottom:8 }}>
+                  学生に表示されている職場環境
+                </div>
+                <div style={{ display:"flex", gap:14, alignItems:"center",
+                  background:"#FAFAFA", borderRadius:12, padding:"12px 14px" }}>
+                  <EnvRadar values={feedback.condAvg} size={104}/>
+                  <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", gap:9 }}>
+                    {CONDITION_QUESTIONS.map((q,i)=>(
+                      <div key={q.key}>
+                        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:3 }}>
+                          <span style={{ fontSize:10, color:T.sub }}>{q.short}</span>
+                          <span style={{ fontSize:11, fontWeight:800, color:T.text }}>{feedback.condAvg[i]}</span>
+                        </div>
+                        <div style={{ height:6, background:"#EFEFF4", borderRadius:3, overflow:"hidden" }}>
+                          <div style={{ height:"100%", borderRadius:3, background:T.primary,
+                            width:`${Math.max(0,Math.min(100,(feedback.condAvg[i]/5)*100))}%` }}/>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Self-reported vs staff view */}
+            {feedback.peer.count>0 && (
+              <div style={{ marginBottom:14 }}>
+                <div style={{ fontSize:11, fontWeight:700, color:T.sub, marginBottom:8 }}>
+                  自己申告とスタッフの見え方
+                </div>
+                <div style={{ display:"flex", gap:8 }}>
+                  <div style={{ flex:1, minWidth:0, background:"#FFF0EE", borderRadius:10, padding:"9px 11px" }}>
+                    <div style={{ fontSize:9, color:T.primary, fontWeight:600, marginBottom:2 }}>あなたの回答</div>
+                    <div style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:T.primary }}>{selected.mbti.code}</div>
+                    <div style={{ fontSize:10, color:T.sub, marginTop:2, overflow:"hidden",
+                      textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[selected.mbti.code]?.name||""}</div>
+                  </div>
+                  <div style={{ flex:1, minWidth:0, background:"#F2F2F7", borderRadius:10, padding:"9px 11px" }}>
+                    <div style={{ fontSize:9, color:T.sub, fontWeight:600, marginBottom:2 }}>スタッフ{feedback.peer.count}人の平均</div>
+                    <div style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:T.text }}>{feedback.peer.code}</div>
+                    <div style={{ fontSize:10, color:T.sub, marginTop:2, overflow:"hidden",
+                      textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[feedback.peer.code]?.name||""}</div>
+                  </div>
+                </div>
+                {feedback.gap !== null && (
+                  <div style={{ fontSize:10, color:T.sub, marginTop:6 }}>
+                    4軸の平均差 {feedback.gap} ポイント
+                    {feedback.gap<=15 ? "（ほぼ一致）" : feedback.gap<=30 ? "（やや差あり）" : "（差が大きい）"}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Tags */}
+            {feedback.topTags.length>0 && (
+              <div style={{ marginBottom:14 }}>
+                <div style={{ fontSize:11, fontWeight:700, color:T.sub, marginBottom:8 }}>よく選ばれた項目</div>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
+                  {feedback.topTags.map(([t,c])=>(
+                    <span key={t} style={{ fontSize:11, fontWeight:600, color:"#B45309",
+                      background:"#FFFBF0", border:"1px solid #FFE3A3",
+                      borderRadius:20, padding:"4px 11px" }}>{t} ×{c}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Generated summary */}
+            <div style={{ background:"#FAFAFA", borderRadius:12, padding:"13px 15px" }}>
+              <div style={{ fontSize:11, fontWeight:700, color:T.sub, marginBottom:7 }}>まとめ</div>
+              {feedback.lines.map((l,i)=>(
+                <div key={i} style={{ fontSize:12, color:T.text, lineHeight:1.7,
+                  marginBottom:i<feedback.lines.length-1?5:0 }}>・{l}</div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Staff condition monitor */}
         <div style={{ background:"#fff", borderRadius:16, padding:"18px", border:`1px solid ${T.border}`, marginBottom:14 }}>
