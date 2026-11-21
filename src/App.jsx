@@ -894,6 +894,53 @@ function AxisBars({ values, code, ac, compact=false }) {
   );
 }
 
+// ── Self vs staff view on the same 4 bars ───────────────────────────────────
+// Filled dot = the manager's own answers (自己評価), hollow dot = the average of
+// staff answers (他者評価). The grey stretch between them shows the gap.
+function TypeCompare({ selfValues, peer, ac, compact=false }) {
+  const has = peer?.count>0;
+  const dot = { position:"absolute", top:"50%", borderRadius:"50%", transform:"translate(-50%,-50%)" };
+  return (
+    <div>
+      <div style={{ display:"flex", flexWrap:"wrap", gap:"4px 12px", fontSize:9, color:T.sub, marginBottom:compact?6:10 }}>
+        <span style={{ display:"flex", alignItems:"center", gap:4 }}>
+          <span style={{ width:9, height:9, borderRadius:"50%", background:ac }}/>自己評価
+        </span>
+        <span style={{ display:"flex", alignItems:"center", gap:4, opacity:has?1:0.5 }}>
+          <span style={{ width:10, height:10, borderRadius:"50%", background:"#fff",
+            border:`2px solid ${T.text}`, boxSizing:"border-box" }}/>
+          他者評価{has ? `（スタッフ${peer.count}人の平均）` : "（まだありません）"}
+        </span>
+      </div>
+      {AXES.map((ax,i)=>{
+        const sv = selfValues?.[i] ?? 50;
+        const pv = has ? (peer.values?.[i] ?? 50) : null;
+        return (
+          <div key={i} style={{ marginBottom:compact?7:10 }}>
+            <div style={{ fontSize:9, color:T.sub, marginBottom:3 }}>{ax.label}</div>
+            <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+              <span style={{ fontSize:9, width:46, textAlign:"right", flexShrink:0, color:T.sub }}>{ax.l}</span>
+              <div style={{ flex:1, height:3, background:"#ECECEC", borderRadius:2, position:"relative" }}>
+                {pv!==null && (
+                  <div style={{ position:"absolute", top:0, height:3, background:"rgba(0,0,0,0.18)",
+                    left:`${Math.min(sv,pv)}%`, width:`${Math.abs(sv-pv)}%` }}/>
+                )}
+                <div style={{ ...dot, left:`${sv}%`, width:10, height:10, background:ac,
+                  border:"2px solid #fff", boxShadow:"0 0 0 1px rgba(0,0,0,0.07)", zIndex:1 }}/>
+                {pv!==null && (
+                  <div style={{ ...dot, left:`${pv}%`, width:12, height:12, background:"transparent",
+                    border:`2px solid ${T.text}`, boxSizing:"border-box", zIndex:2 }}/>
+                )}
+              </div>
+              <span style={{ fontSize:9, width:46, flexShrink:0, color:T.sub }}>{ax.r}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ── 3-axis workplace radar (人間関係 / シフト融通 / 体力余裕, each 1–5) ─────────
 // `size` sets the drawing box; pass fill to let it scale to its container
 // instead (used on the swipe card, where the leftover height varies by font).
@@ -2554,11 +2601,17 @@ function SearchPage({ nav }) {
                   <SwipeCard m={curM} compat={getCompat(curM)} page={cardPage}/>
                 </div>
               </div>
-              {cardPages(curM).length>1 && (
-                <div style={{ fontSize:10, color:T.sub, marginTop:8 }}>
-                  カードをタップすると{cardPage===0 ? "職場環境" : "店長のプロフィール"}を表示します
-                </div>
-              )}
+              {cardPages(curM).length>1 && (()=>{
+                const ps = cardPages(curM);
+                const next = ps[Math.min(cardPage, ps.length-1)+1];
+                return (
+                  <div style={{ fontSize:10, color:T.sub, marginTop:8 }}>
+                    {next
+                      ? `カードの右側をタップすると${CARD_PAGE_LABEL[next]}を表示します`
+                      : "カードの左側をタップすると前のページに戻ります"}
+                  </div>
+                );
+              })()}
 
               {/* Buttons */}
               <div style={{ display:"flex", gap:24, marginTop:20, alignItems:"center" }}>
@@ -2629,13 +2682,15 @@ function SearchPage({ nav }) {
                       </button>
                     </div>
                     <div style={{ display:"flex", gap:6, marginTop:5, alignItems:"center", flexWrap:"wrap" }}>
-                      <span style={{ fontFamily:"monospace", fontSize:10, fontWeight:700, color:m.ac }}>{m.mbti.code}</span>
-                      {m.peer?.count>0 && (
-                        <span style={{ fontSize:9, color:T.sub, background:"#F2F2F7",
-                          borderRadius:10, padding:"1px 7px" }}>
-                          スタッフ<span style={{ fontFamily:"monospace", fontWeight:700 }}>{m.peer.code}</span>・{m.peer.count}人
-                        </span>
-                      )}
+                      <span style={{ fontSize:9, color:m.ac }}>
+                        自己<span style={{ fontFamily:"monospace", fontSize:10, fontWeight:700, marginLeft:3 }}>{m.mbti.code}</span>
+                      </span>
+                      <span style={{ fontSize:9, color:T.sub, background:"#F2F2F7",
+                        borderRadius:10, padding:"1px 7px" }}>
+                        {m.peer?.count>0 ? (
+                          <>他者<span style={{ fontFamily:"monospace", fontWeight:700, marginLeft:3 }}>{m.peer.code}</span>・{m.peer.count}人</>
+                        ) : "他者評価なし"}
+                      </span>
                       {m.rating>0 && <span style={{ fontSize:10, color:"#FF9F0A" }}>{"★".repeat(Math.round(m.rating))}</span>}
                     </div>
                     <div style={{ marginTop:7 }}>
@@ -2801,9 +2856,14 @@ function MatchModal({ manager, compat, email, onClose, onGoMatches, seekerName }
 // Which pages this card has. Page 0 is the manager; page 1 is the shop's
 // 在籍者アンケート, and only exists once somebody has answered it.
 function cardPages(m) {
-  const pages = ["profile"];
+  const pages = ["profile", "type"];
   if (m?.env && typeof m.env.relations === "number") pages.push("env");
   return pages;
+}
+const CARD_PAGE_LABEL = { profile:"店長のプロフィール", type:"自己評価と他者評価", env:"職場環境" };
+
+function gapLabel(g) {
+  return g<=15 ? "ほぼ一致" : g<=30 ? "やや差あり" : "差が大きい";
 }
 
 function SwipeCard({ m, compat, page=0 }) {
@@ -2823,7 +2883,7 @@ function SwipeCard({ m, compat, page=0 }) {
             const on = i===Math.min(page,pages.length-1);
             return (
               <div key={i} style={{ flex:1, height:3, borderRadius:2,
-                background: view==="env"
+                background: view!=="profile"
                   ? (on ? "#C7C7CC" : "#EFEFF4")
                   : (on ? "#fff" : "rgba(255,255,255,0.4)") }}/>
             );
@@ -2832,7 +2892,49 @@ function SwipeCard({ m, compat, page=0 }) {
       )}
 
       {/* Page 1: the shop's own page — no photo, the survey fills the card */}
-      {view==="env" ? (
+      {view==="type" ? (
+        <div style={{ flex:1, minHeight:0, overflow:"hidden", padding:"22px 18px 16px",
+          display:"flex", flexDirection:"column" }}>
+          <div style={{ flexShrink:0 }}>
+            <div style={{ fontSize:15, fontWeight:700, color:T.text, overflow:"hidden",
+              textOverflow:"ellipsis", whiteSpace:"nowrap" }}>🏆 {m.name}店長のタイプ</div>
+            <div style={{ fontSize:11, color:T.sub, marginTop:2 }}>
+              店長自身の回答と、一緒に働くスタッフからの見え方
+            </div>
+          </div>
+          <div style={{ display:"flex", gap:6, marginTop:12, flexShrink:0 }}>
+            <div style={{ flex:1, minWidth:0, background:m.bg, borderRadius:10, padding:"8px 10px" }}>
+              <div style={{ fontSize:9, fontWeight:600, color:m.ac, marginBottom:2 }}>自己評価</div>
+              <div style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:m.ac }}>{m.mbti.code}</div>
+              <div style={{ fontSize:10, color:m.ac, marginTop:1, overflow:"hidden",
+                textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[m.mbti.code]?.name||""}</div>
+            </div>
+            <div style={{ flex:1, minWidth:0, background:"#F2F2F7", borderRadius:10, padding:"8px 10px" }}>
+              <div style={{ fontSize:9, fontWeight:600, color:T.sub, marginBottom:2 }}>
+                他者評価{m.peer?.count>0 ? `・スタッフ${m.peer.count}人` : ""}
+              </div>
+              {m.peer?.count>0 ? (
+                <>
+                  <div style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:T.text }}>{m.peer.code}</div>
+                  <div style={{ fontSize:10, color:T.sub, marginTop:1, overflow:"hidden",
+                    textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[m.peer.code]?.name||""}</div>
+                </>
+              ) : (
+                <div style={{ fontSize:11, fontWeight:600, color:T.sub, marginTop:4 }}>まだありません</div>
+              )}
+            </div>
+          </div>
+          <div style={{ marginTop:14, flex:1, minHeight:0, overflow:"hidden" }}>
+            <TypeCompare selfValues={m.mbti.values} peer={m.peer} ac={m.ac}/>
+          </div>
+          <div style={{ flexShrink:0, fontSize:10, color:T.sub, lineHeight:1.5 }}>
+            {m.peer?.count>0
+              ? (()=>{ const g = typeGap(m.mbti.values, m.peer.values);
+                  return `自己評価と他者評価の差は平均${g}ポイント（${gapLabel(g)}）`; })()
+              : "この店で働くスタッフが店長タイプを答えると、ここに他者評価が並びます"}
+          </div>
+        </div>
+      ) : view==="env" ? (
         <div style={{ flex:1, minHeight:0, overflow:"hidden", padding:"22px 18px 16px",
           display:"flex", flexDirection:"column" }}>
           <div style={{ flexShrink:0 }}>
@@ -2933,20 +3035,20 @@ function SwipeCard({ m, compat, page=0 }) {
         <div style={{ display:"flex", gap:6, marginTop:10 }}>
           <div style={{ flex:1, minWidth:0, background:m.bg, borderRadius:10, padding:"8px 10px" }}>
             <div style={{ fontSize:9, fontWeight:600, color:m.ac, marginBottom:2 }}>
-              🏆 {m.peer?.count>0 ? "店長の自己申告" : "監督タイプ"}
+              🏆 自己評価
             </div>
             <div style={{ fontSize:12, fontWeight:700, color:m.ac, overflow:"hidden",
               textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[m.mbti.code]?.name||""}</div>
           </div>
-          {m.peer?.count>0 && (
-            <div style={{ flex:1, minWidth:0, background:"#F2F2F7", borderRadius:10, padding:"8px 10px" }}>
-              <div style={{ fontSize:9, fontWeight:600, color:T.sub, marginBottom:2 }}>
-                🧭 スタッフ{m.peer.count}人から見ると
-              </div>
-              <div style={{ fontSize:12, fontWeight:700, color:T.text, overflow:"hidden",
-                textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[m.peer.code]?.name||""}</div>
+          <div style={{ flex:1, minWidth:0, background:"#F2F2F7", borderRadius:10, padding:"8px 10px" }}>
+            <div style={{ fontSize:9, fontWeight:600, color:T.sub, marginBottom:2 }}>
+              🧭 他者評価{m.peer?.count>0 ? `・スタッフ${m.peer.count}人` : ""}
             </div>
-          )}
+            <div style={{ fontSize:12, fontWeight:700, color:m.peer?.count>0 ? T.text : T.sub, overflow:"hidden",
+              textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+              {m.peer?.count>0 ? (COACH[m.peer.code]?.name||"") : "まだありません"}
+            </div>
+          </div>
         </div>
         {/* Quote */}
         {m.catchphrase && (
@@ -4818,34 +4920,42 @@ function ManagerDashboard({ nav }) {
               </div>
             )}
 
-            {/* Self-reported vs staff view */}
-            {feedback.peer.count>0 && (
-              <div style={{ marginBottom:14 }}>
-                <div style={{ fontSize:11, fontWeight:700, color:T.sub, marginBottom:8 }}>
-                  自己申告とスタッフの見え方
-                </div>
-                <div style={{ display:"flex", gap:8 }}>
-                  <div style={{ flex:1, minWidth:0, background:"#FFF0EE", borderRadius:10, padding:"9px 11px" }}>
-                    <div style={{ fontSize:9, color:T.primary, fontWeight:600, marginBottom:2 }}>あなたの回答</div>
-                    <div style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:T.primary }}>{selected.mbti.code}</div>
-                    <div style={{ fontSize:10, color:T.sub, marginTop:2, overflow:"hidden",
-                      textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[selected.mbti.code]?.name||""}</div>
-                  </div>
-                  <div style={{ flex:1, minWidth:0, background:"#F2F2F7", borderRadius:10, padding:"9px 11px" }}>
-                    <div style={{ fontSize:9, color:T.sub, fontWeight:600, marginBottom:2 }}>スタッフ{feedback.peer.count}人の平均</div>
-                    <div style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:T.text }}>{feedback.peer.code}</div>
-                    <div style={{ fontSize:10, color:T.sub, marginTop:2, overflow:"hidden",
-                      textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[feedback.peer.code]?.name||""}</div>
-                  </div>
-                </div>
-                {feedback.gap !== null && (
-                  <div style={{ fontSize:10, color:T.sub, marginTop:6 }}>
-                    4軸の平均差 {feedback.gap} ポイント
-                    {feedback.gap<=15 ? "（ほぼ一致）" : feedback.gap<=30 ? "（やや差あり）" : "（差が大きい）"}
-                  </div>
-                )}
+            {/* Self-evaluation vs staff evaluation */}
+            <div style={{ marginBottom:14 }}>
+              <div style={{ fontSize:11, fontWeight:700, color:T.sub, marginBottom:8 }}>
+                自己評価と他者評価
               </div>
-            )}
+              <div style={{ display:"flex", gap:8 }}>
+                <div style={{ flex:1, minWidth:0, background:"#FFF0EE", borderRadius:10, padding:"9px 11px" }}>
+                  <div style={{ fontSize:9, color:T.primary, fontWeight:600, marginBottom:2 }}>自己評価（あなたの回答）</div>
+                  <div style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:T.primary }}>{selected.mbti.code}</div>
+                  <div style={{ fontSize:10, color:T.sub, marginTop:2, overflow:"hidden",
+                    textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[selected.mbti.code]?.name||""}</div>
+                </div>
+                <div style={{ flex:1, minWidth:0, background:"#F2F2F7", borderRadius:10, padding:"9px 11px" }}>
+                  <div style={{ fontSize:9, color:T.sub, fontWeight:600, marginBottom:2 }}>
+                    他者評価{feedback.peer.count>0 ? `（スタッフ${feedback.peer.count}人の平均）` : ""}
+                  </div>
+                  {feedback.peer.count>0 ? (
+                    <>
+                      <div style={{ fontFamily:"monospace", fontSize:13, fontWeight:800, color:T.text }}>{feedback.peer.code}</div>
+                      <div style={{ fontSize:10, color:T.sub, marginTop:2, overflow:"hidden",
+                        textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{COACH[feedback.peer.code]?.name||""}</div>
+                    </>
+                  ) : (
+                    <div style={{ fontSize:11, fontWeight:600, color:T.sub, marginTop:4 }}>まだありません</div>
+                  )}
+                </div>
+              </div>
+              <div style={{ background:"#FAFAFA", borderRadius:12, padding:"12px 14px", marginTop:8 }}>
+                <TypeCompare selfValues={selected.mbti.values} peer={feedback.peer} ac={T.primary}/>
+              </div>
+              <div style={{ fontSize:10, color:T.sub, marginTop:6, lineHeight:1.5 }}>
+                {feedback.gap !== null
+                  ? `4軸の平均差 ${feedback.gap} ポイント（${gapLabel(feedback.gap)}）`
+                  : "マッチした学生が働き始めると、マイページから店長タイプを答えられます。答えが集まるとここに他者評価が並びます。"}
+              </div>
+            </div>
 
             {/* Tags */}
             {feedback.topTags.length>0 && (
