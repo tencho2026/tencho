@@ -856,7 +856,7 @@ function CompatCircle({ value, size=56 }) {
   const color=value>=80?T.like:value>=60?"#FF9F0A":T.pass;
   return (
     <div style={{ position:"relative", width:size, height:size, flexShrink:0 }}>
-      <svg width={size} height={size} style={{ transform:"rotate(-90deg)", position:"absolute" }}>
+      <svg width={size} height={size} style={{ transform:"rotate(-90deg)", position:"absolute", top:0, left:0, display:"block" }}>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#EFEFEF" strokeWidth={sw}/>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color}
           strokeWidth={sw} strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"/>
@@ -2875,7 +2875,8 @@ function SwipeCard({ m, compat, page=0 }) {
   const overall = envOverall(m.env);
 
   return (
-    <div style={{ height:"100%", display:"flex", flexDirection:"column", position:"relative" }}>
+    <div style={{ height:"100%", display:"flex", flexDirection:"column", position:"relative",
+      textAlign:"left", lineHeight:1.35 }}>
       {/* Page indicator — tap the card's left/right half to move between pages */}
       {pages.length>1 && (
         <div style={{ position:"absolute", top:7, left:10, right:10, display:"flex", gap:4, zIndex:20 }}>
