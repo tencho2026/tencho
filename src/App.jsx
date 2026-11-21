@@ -1432,7 +1432,7 @@ function ContactPage({ nav, back="profile" }) {
           <Btn label="送信する" onClick={submit} full disabled={!category || !message.trim()}/>
         </div>
         <div style={{ fontSize:10, color:T.sub, textAlign:"center", marginTop:12, lineHeight:1.6 }}>
-          ※ デモ版のため実際の送信は行われません。<br/>本番では運営の問い合わせ窓口に届きます。
+          送信した内容は運営（一橋大学 福地ゼミ）に届きます。必要に応じて運営からメールでご連絡します。
         </div>
       </div>
     </div>
@@ -1801,7 +1801,7 @@ function LoginPage({ onLogin }) {
           <div style={{ marginTop:"auto", fontSize:11, color:T.sub, textAlign:"center", lineHeight:1.6, paddingTop:24 }}>
             {isReset
               ? "デモ版のため、メール送信ではなくその場で新しいパスワードを設定できます。"
-              : "デモ版です。入力したメール・パスワードはこの端末内にのみ保存されます。"}
+              : "登録すると確認メールが届きます。メール内のリンクを開くと登録が完了します。"}
           </div>
         </div>
         {showTerms && <TermsModal onClose={()=>setShowTerms(false)}/>}
