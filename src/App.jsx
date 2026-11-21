@@ -3508,7 +3508,7 @@ function MyPage({ nav }) {
       const p = (db && db.mbti_code) ? { code: db.mbti_code, values: db.mbti_values||[] }
                                       : await stGet("seeker_type");
       const sName=await stGet("seeker_name");
-      if(p) setProfile({...p, name:sName||""});
+      if(p) setProfile({...p, name: db?.name || sName || ""});
       const l=await stGet("likes"); if(l) setLikes(l);
       // コンディションをSupabaseから読む（なければローカル）
       let cond = [];
@@ -3603,17 +3603,18 @@ function MyPage({ nav }) {
     setCheckDone(true);
   }
 
-  async function handleProfileSave(name, answers) {
+  async function handleProfileSave(answers) {
     const result = calcType(answers);
-    const p = { name, ...result };
     await stSet("seeker_type", result);
-    await stSet("seeker_name", name);
+    // 名前はプロフィールで入力したものを使う（診断では聞かない）
+    let name = (await stGet("seeker_name")) || "";
     // Supabaseの seekers に診断結果も保存（既存プロフィールに追記する形）
     const me = await getCurrentUser();
     if (me) {
       const existing = await getSeekerProfile(me.user.id);
+      name = existing?.name || name;
       await saveSeekerProfile(me.user.id, {
-        name: existing?.name || name,
+        name: existing?.name || name || null,
         university: existing?.university, year: existing?.year, faculty: existing?.faculty,
         bio: existing?.bio,
         desiredGenres: existing?.desired_genres||[], desiredAreas: existing?.desired_areas||[],
@@ -3621,9 +3622,10 @@ function MyPage({ nav }) {
         desiredDays: existing?.desired_days||[], prTags: existing?.pr_tags||[],
         seeking: existing?.seeking ?? true,
         mbtiCode: result.code, mbtiValues: result.values,
+        realMbti: existing?.real_mbti || "",
       });
     }
-    setProfile(p);
+    setProfile({ name, ...result });
     setSettingUp(false);
   }
 
@@ -4025,7 +4027,6 @@ function MyPage({ nav }) {
 // ── Seeker Setup (onboarding quiz) ──────────────────────────────────────────
 function SeekerSetup({ onSave, onBack }) {
   const [step, setStep] = useState("name");
-  const [name, setName] = useState("");
   const [qIdx, setQIdx] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [result, setResult] = useState(null);
@@ -4043,12 +4044,11 @@ function SeekerSetup({ onSave, onBack }) {
       <div style={{ padding:"20px" }}>
         {step==="name" && (
           <div>
-            <div style={{ fontSize:18, fontWeight:700, color:T.text, marginBottom:4 }}>はじめまして！</div>
+            <div style={{ fontSize:18, fontWeight:700, color:T.text, marginBottom:4 }}>バイト価値観診断</div>
             <div style={{ fontSize:13, color:T.sub, marginBottom:20, lineHeight:1.6 }}>
-              8問の診断で、あなたに合う店長タイプがわかります。<br/>まずお名前を教えてください。
+              8問の診断で、あなたに合う店長タイプがわかります。<br/>直感で選んでください。1〜2分で終わります。
             </div>
-            <Field label="お名前" value={name} onChange={setName} placeholder="田中 太郎" required/>
-            <Btn label="診断スタート →" onClick={()=>setStep("quiz")} full disabled={!name.trim()}/>
+            <Btn label="診断スタート →" onClick={()=>setStep("quiz")} full/>
           </div>
         )}
 
@@ -4093,7 +4093,7 @@ function SeekerSetup({ onSave, onBack }) {
             <div style={{ fontSize:12, color:T.sub, marginBottom:20 }}>あなたに合う店長タイプはこちらです</div>
             <TypeCard code={result.code} values={result.values} ac={T.primary} bg="#FFF0EE"/>
             <div style={{ marginTop:20, display:"flex", flexDirection:"column", gap:10 }}>
-              <Btn label="マイページに保存する" onClick={()=>onSave(name, answers)} full variant="primary"/>
+              <Btn label="マイページに保存する" onClick={()=>onSave(answers)} full variant="primary"/>
               <Btn label="もう一度診断する" onClick={()=>{ setQIdx(0); setAnswers([]); setResult(null); setStep("quiz"); }} full variant="ghost"/>
             </div>
           </div>
@@ -4128,7 +4128,7 @@ function SeekerProfilePage({ nav }) {
     (async()=>{
       const me = await getCurrentUser();
       const dbProfile = me ? await getSeekerProfile(me.user.id) : null;
-      const p = dbProfile ? {
+      const raw = dbProfile ? {
         name: dbProfile.name, university: dbProfile.university, year: dbProfile.year,
         faculty: dbProfile.faculty, bio: dbProfile.bio,
         desiredGenres: dbProfile.desired_genres||[], desiredAreas: dbProfile.desired_areas||[],
@@ -4138,15 +4138,21 @@ function SeekerProfilePage({ nav }) {
         mbtiCode: dbProfile.mbti_code, mbtiValues: dbProfile.mbti_values||[],
         realMbti: dbProfile.real_mbti || "",
       } : await stGet("seeker_full_profile");
+      // A freshly created seekers row has only the id, so most columns come back
+      // null. Drop them so the defaults in `empty` stay (null.length crashed the form).
+      const p = raw ? Object.fromEntries(Object.entries(raw).filter(([,v])=>v!=null)) : null;
       const t = await stGet("seeker_type");
       const n = await stGet("seeker_name");
       const sessionEmail = await stGet("seeker_email");
       if(p) {
         setProfile({...empty,...p,
+          name: p.name || n || "",
           email: p.email || sessionEmail || "",
-          mbtiCode: t?.code||p.mbtiCode||"",
-          mbtiValues: t?.values||p.mbtiValues||[],
+          mbtiCode: p.mbtiCode||t?.code||"",
+          mbtiValues: (p.mbtiValues||[]).length ? p.mbtiValues : (t?.values||[]),
         });
+        // Signed up but never filled anything in → open the form right away
+        if (!p.name) { setFirstVisit(true); setEditing(true); }
       } else {
         setProfile(prev=>({...prev, name:n||"", email:sessionEmail||"",
           mbtiCode:t?.code||"", mbtiValues:t?.values||[] }));
@@ -4161,9 +4167,21 @@ function SeekerProfilePage({ nav }) {
     ...p, [k]: (p[k]||[]).includes(v)?(p[k]||[]).filter(x=>x!==v):[...(p[k]||[]),v]
   }));
 
+  const [saving, setSaving] = useState(false);
   async function save() {
-    const me = await getCurrentUser();
-    await saveSeekerProfile(me.user.id, profile);
+    if (saving) return;
+    setSaving(true);
+    try {
+      const me = await getCurrentUser();
+      if (!me) { alert("ログインが切れています。もう一度ログインしてください。"); return; }
+      await saveSeekerProfile(me.user.id, profile);
+    } catch (e) {
+      console.log("save profile:", e?.message);
+      alert("保存できませんでした。通信状況を確認して、もう一度お試しください。");
+      return;
+    } finally {
+      setSaving(false);
+    }
     await stSet("seeker_full_profile", profile);
     await stSet("seeker_name", profile.name);
     await stSet("seeker_email", profile.email);
@@ -4196,7 +4214,8 @@ function SeekerProfilePage({ nav }) {
           {flash && <span style={{ fontSize:12, color:T.like, fontWeight:600 }}>✓ 保存しました</span>}
           {editing
             ? <button onClick={save} style={{ background:T.primary, color:"#fff", border:"none",
-                borderRadius:20, padding:"7px 16px", fontSize:12, fontWeight:700, cursor:"pointer" }}>保存</button>
+                borderRadius:20, padding:"7px 16px", fontSize:12, fontWeight:700, cursor:"pointer",
+                opacity:saving?0.6:1 }}>{saving ? "保存中…" : "保存"}</button>
             : <button onClick={()=>setEditing(true)} style={{ background:"#F2F2F7", color:T.sub, border:"none",
                 borderRadius:20, padding:"7px 14px", fontSize:12, fontWeight:600, cursor:"pointer" }}>編集</button>
           }
@@ -4327,7 +4346,7 @@ function SeekerProfilePage({ nav }) {
                   style={{ width:"100%", boxSizing:"border-box", padding:"10px 12px",
                     border:`1.5px solid ${T.border}`, borderRadius:10, fontSize:13, outline:"none",
                     resize:"vertical", fontFamily:"inherit", color:T.text }}/>
-                <div style={{ fontSize:10, color:T.sub, textAlign:"right", marginTop:2 }}>{profile.bio.length}/150</div>
+                <div style={{ fontSize:10, color:T.sub, textAlign:"right", marginTop:2 }}>{(profile.bio||"").length}/150</div>
               </div>
             ) : (
               <div style={{ fontSize:13, color:profile.bio?T.text:T.sub, lineHeight:1.6 }}>
