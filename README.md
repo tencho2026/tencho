@@ -1,16 +1,89 @@
-# React + Vite
+# Tencho
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**給与より先に、人を選ぶ。**
 
-Currently, two official plugins are available:
+Tencho は、店長の人柄で選ぶアルバイト探しアプリです。学生と店長がそれぞれ短い診断に答え、働き方の相性が合う店長と学生を結びつけます。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+🔗 **アプリ：https://tencho.vercel.app**
 
-## React Compiler
+一橋大学 福地ゼミのプロジェクトとして開発・運営しています。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## なぜつくったか
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+アルバイトを早くやめる理由の上位には、仕事内容や給与よりも、職場の人間関係や雰囲気が挙がります。それなのに、今の求人サイトでわかるのは時給・場所・シフトがほとんどで、一緒に働く店長がどんな人かは、働き始めるまでわかりません。
+
+Tencho は、応募する前に店長の人柄がわかる状態をつくり、相性のいい組み合わせで働き始められるようにすることで、早期離職を減らすことをめざしています。
+
+## しくみ
+
+1. **学生が診断する**　8問の価値観診断で、どんな店長と働きたいかを4つの軸で測ります。
+2. **店長も診断する**　同じ4軸で、自分の教え方・伝え方を答えます。結果は16種類の監督タイプ（例：伝説の恩師、頼れるサッカーの監督）で表示されます。
+3. **相性順に店長を探す**　学生はカードをスワイプしながら、相性スコアの高い店長に LIKE を送ります。
+4. **店長が LIKE を返すとマッチ**　マッチすると、アプリ内でチャットができるようになります。
+
+| 軸 | 左 | 右 |
+|---|---|---|
+| 教え方 | 指示（I） | 委任（D） |
+| 伝え方 | 率直（S） | 配慮（M） |
+| 距離感 | ドライ（B） | コミュ（C） |
+| ルール | 厳格（R） | 柔軟（F） |
+
+## 主な機能
+
+**学生**
+- 価値観診断と、相性スコアつきの店長カード（スワイプ / 一覧）
+- 店長の自己評価と、実際に働くスタッフからの他者評価の比較
+- 職場環境（人間関係・シフトの融通・体力面の余裕）のスコア
+- マッチ後のチャット、働き始めてからの職場環境チェック、クチコミ
+
+**店長**
+- 店舗プロフィールと監督タイプ診断
+- 届いた LIKE の確認と、LIKE を返してマッチ
+- 学生からのフィードバックの自動集計（誰が書いたかは表示しません）
+
+**運営**
+- 学生・店舗・マッチ・問い合わせの管理画面
+
+## 使っている技術
+
+| 役割 | 技術 |
+|---|---|
+| 画面 | React 19 / Vite |
+| データベース・ログイン・リアルタイム通信 | Supabase（PostgreSQL、Auth、Realtime、行単位のアクセス制御） |
+| 公開 | Vercel（GitHub の main ブランチへの push で自動デプロイ） |
+| アイコン | lucide-react |
+
+## 手元で動かす
+
+```bash
+npm install
+```
+
+プロジェクト直下に `.env.local` をつくり、Supabase の値を入れます（このファイルは GitHub に上げません）。
+
+```
+VITE_SUPABASE_URL=https://xxxxxxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_xxxxxxxx
+```
+
+```bash
+npm run dev
+```
+
+## ファイル構成
+
+```
+src/
+  App.jsx             画面とロジック
+  supabaseClient.js   Supabase との通信
+public/
+  ogp.png             リンクを共有したときのプレビュー画像
+```
+
+## お問い合わせ
+
+tencho2026@gmail.com
+
+運営：一橋大学 福地ゼミ
